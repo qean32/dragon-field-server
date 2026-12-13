@@ -10,7 +10,6 @@ import (
 	category "dfserver/gen/api/category"
 	comment "dfserver/gen/api/comment"
 	file "dfserver/gen/api/file"
-	stat "dfserver/gen/api/stat"
 	tag "dfserver/gen/api/tag"
 	user "dfserver/gen/api/user"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -35,11 +34,9 @@ type Card struct {
 	CategoryId    int32                  `protobuf:"varint,2,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
 	SubCategoryId int32                  `protobuf:"varint,3,opt,name=sub_category_id,json=subCategoryId,proto3" json:"sub_category_id,omitempty"`
 	AuthorId      int32                  `protobuf:"varint,4,opt,name=author_id,json=authorId,proto3" json:"author_id,omitempty"`
-	StatKitId     *int32                 `protobuf:"varint,5,opt,name=stat_kit_id,json=statKitId,proto3,oneof" json:"stat_kit_id,omitempty"`
 	Category      *category.Category     `protobuf:"bytes,6,opt,name=category,proto3" json:"category,omitempty"`
 	SubCategory   *category.SubCategory  `protobuf:"bytes,7,opt,name=sub_category,json=subCategory,proto3" json:"sub_category,omitempty"`
 	Author        *user.PublicUser       `protobuf:"bytes,8,opt,name=author,proto3" json:"author,omitempty"`
-	StatKit       *stat.StatKit          `protobuf:"bytes,9,opt,name=stat_kit,json=statKit,proto3" json:"stat_kit,omitempty"`
 	Name          string                 `protobuf:"bytes,10,opt,name=name,proto3" json:"name,omitempty"`
 	Subtitle      string                 `protobuf:"bytes,11,opt,name=subtitle,proto3" json:"subtitle,omitempty"`
 	Description   string                 `protobuf:"bytes,12,opt,name=description,proto3" json:"description,omitempty"`
@@ -113,13 +110,6 @@ func (x *Card) GetAuthorId() int32 {
 	return 0
 }
 
-func (x *Card) GetStatKitId() int32 {
-	if x != nil && x.StatKitId != nil {
-		return *x.StatKitId
-	}
-	return 0
-}
-
 func (x *Card) GetCategory() *category.Category {
 	if x != nil {
 		return x.Category
@@ -137,13 +127,6 @@ func (x *Card) GetSubCategory() *category.SubCategory {
 func (x *Card) GetAuthor() *user.PublicUser {
 	if x != nil {
 		return x.Author
-	}
-	return nil
-}
-
-func (x *Card) GetStatKit() *stat.StatKit {
-	if x != nil {
-		return x.StatKit
 	}
 	return nil
 }
@@ -229,7 +212,6 @@ type CreateCardRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	CategoryId    int32                  `protobuf:"varint,1,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
 	SubCategoryId int32                  `protobuf:"varint,2,opt,name=sub_category_id,json=subCategoryId,proto3" json:"sub_category_id,omitempty"`
-	StatKitId     *int32                 `protobuf:"varint,3,opt,name=stat_kit_id,json=statKitId,proto3,oneof" json:"stat_kit_id,omitempty"`
 	Name          string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
 	Subtitle      string                 `protobuf:"bytes,5,opt,name=subtitle,proto3" json:"subtitle,omitempty"`
 	Description   string                 `protobuf:"bytes,6,opt,name=description,proto3" json:"description,omitempty"`
@@ -282,13 +264,6 @@ func (x *CreateCardRequest) GetCategoryId() int32 {
 func (x *CreateCardRequest) GetSubCategoryId() int32 {
 	if x != nil {
 		return x.SubCategoryId
-	}
-	return 0
-}
-
-func (x *CreateCardRequest) GetStatKitId() int32 {
-	if x != nil && x.StatKitId != nil {
-		return *x.StatKitId
 	}
 	return 0
 }
@@ -542,7 +517,6 @@ type UpdateCardRequest struct {
 	Id            int32                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	CategoryId    *int32                 `protobuf:"varint,2,opt,name=category_id,json=categoryId,proto3,oneof" json:"category_id,omitempty"`
 	SubCategoryId *int32                 `protobuf:"varint,3,opt,name=sub_category_id,json=subCategoryId,proto3,oneof" json:"sub_category_id,omitempty"`
-	StatKitId     *int32                 `protobuf:"varint,4,opt,name=stat_kit_id,json=statKitId,proto3,oneof" json:"stat_kit_id,omitempty"`
 	Name          *string                `protobuf:"bytes,5,opt,name=name,proto3,oneof" json:"name,omitempty"`
 	Subtitle      *string                `protobuf:"bytes,6,opt,name=subtitle,proto3,oneof" json:"subtitle,omitempty"`
 	Description   *string                `protobuf:"bytes,7,opt,name=description,proto3,oneof" json:"description,omitempty"`
@@ -603,13 +577,6 @@ func (x *UpdateCardRequest) GetCategoryId() int32 {
 func (x *UpdateCardRequest) GetSubCategoryId() int32 {
 	if x != nil && x.SubCategoryId != nil {
 		return *x.SubCategoryId
-	}
-	return 0
-}
-
-func (x *UpdateCardRequest) GetStatKitId() int32 {
-	if x != nil && x.StatKitId != nil {
-		return *x.StatKitId
 	}
 	return 0
 }
@@ -728,19 +695,16 @@ const file_card_proto_rawDesc = "" +
 	"\n" +
 	"card.proto\x12\x04card\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\n" +
 	"user.proto\x1a\ttag.proto\x1a\x0ecategory.proto\x1a\rcomment.proto\x1a\n" +
-	"stat.proto\x1a\n" +
-	"file.proto\"\xf9\x05\n" +
+	"file.proto\"\x9a\x05\n" +
 	"\x04Card\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x1f\n" +
 	"\vcategory_id\x18\x02 \x01(\x05R\n" +
 	"categoryId\x12&\n" +
 	"\x0fsub_category_id\x18\x03 \x01(\x05R\rsubCategoryId\x12\x1b\n" +
-	"\tauthor_id\x18\x04 \x01(\x05R\bauthorId\x12#\n" +
-	"\vstat_kit_id\x18\x05 \x01(\x05H\x00R\tstatKitId\x88\x01\x01\x12.\n" +
+	"\tauthor_id\x18\x04 \x01(\x05R\bauthorId\x12.\n" +
 	"\bcategory\x18\x06 \x01(\v2\x12.category.CategoryR\bcategory\x128\n" +
 	"\fsub_category\x18\a \x01(\v2\x15.category.SubCategoryR\vsubCategory\x12(\n" +
-	"\x06author\x18\b \x01(\v2\x10.user.PublicUserR\x06author\x12(\n" +
-	"\bstat_kit\x18\t \x01(\v2\r.stat.StatKitR\astatKit\x12\x12\n" +
+	"\x06author\x18\b \x01(\v2\x10.user.PublicUserR\x06author\x12\x12\n" +
 	"\x04name\x18\n" +
 	" \x01(\tR\x04name\x12\x1a\n" +
 	"\bsubtitle\x18\v \x01(\tR\bsubtitle\x12 \n" +
@@ -757,13 +721,11 @@ const file_card_proto_rawDesc = "" +
 	"updated_at\x18\x13 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x1e\n" +
 	"\n" +
 	"attributes\x18\x14 \x01(\tR\n" +
-	"attributesB\x0e\n" +
-	"\f_stat_kit_id\"\x91\x03\n" +
+	"attributes\"\xdc\x02\n" +
 	"\x11CreateCardRequest\x12\x1f\n" +
 	"\vcategory_id\x18\x01 \x01(\x05R\n" +
 	"categoryId\x12&\n" +
-	"\x0fsub_category_id\x18\x02 \x01(\x05R\rsubCategoryId\x12#\n" +
-	"\vstat_kit_id\x18\x03 \x01(\x05H\x00R\tstatKitId\x88\x01\x01\x12\x12\n" +
+	"\x0fsub_category_id\x18\x02 \x01(\x05R\rsubCategoryId\x12\x12\n" +
 	"\x04name\x18\x04 \x01(\tR\x04name\x12\x1a\n" +
 	"\bsubtitle\x18\x05 \x01(\tR\bsubtitle\x12 \n" +
 	"\vdescription\x18\x06 \x01(\tR\vdescription\x12&\n" +
@@ -775,8 +737,7 @@ const file_card_proto_rawDesc = "" +
 	"relatedIds\x12\x1e\n" +
 	"\n" +
 	"attributes\x18\v \x01(\tR\n" +
-	"attributesB\x0e\n" +
-	"\f_stat_kit_id\" \n" +
+	"attributes\" \n" +
 	"\x0eGetCardRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\"\xa1\x02\n" +
 	"\x0fGetCardsRequest\x12\x12\n" +
@@ -796,17 +757,16 @@ const file_card_proto_rawDesc = "" +
 	"\x10GetCardsResponse\x12\x1e\n" +
 	"\x04data\x18\x01 \x03(\v2\n" +
 	".card.CardR\x04data\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x05R\x05total\"\xb6\x04\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\"\x81\x04\n" +
 	"\x11UpdateCardRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x12$\n" +
 	"\vcategory_id\x18\x02 \x01(\x05H\x00R\n" +
 	"categoryId\x88\x01\x01\x12+\n" +
-	"\x0fsub_category_id\x18\x03 \x01(\x05H\x01R\rsubCategoryId\x88\x01\x01\x12#\n" +
-	"\vstat_kit_id\x18\x04 \x01(\x05H\x02R\tstatKitId\x88\x01\x01\x12\x17\n" +
-	"\x04name\x18\x05 \x01(\tH\x03R\x04name\x88\x01\x01\x12\x1f\n" +
-	"\bsubtitle\x18\x06 \x01(\tH\x04R\bsubtitle\x88\x01\x01\x12%\n" +
-	"\vdescription\x18\a \x01(\tH\x05R\vdescription\x88\x01\x01\x12+\n" +
-	"\x05label\x18\b \x01(\v2\x10.file.FileUploadH\x06R\x05label\x88\x01\x01\x12*\n" +
+	"\x0fsub_category_id\x18\x03 \x01(\x05H\x01R\rsubCategoryId\x88\x01\x01\x12\x17\n" +
+	"\x04name\x18\x05 \x01(\tH\x02R\x04name\x88\x01\x01\x12\x1f\n" +
+	"\bsubtitle\x18\x06 \x01(\tH\x03R\bsubtitle\x88\x01\x01\x12%\n" +
+	"\vdescription\x18\a \x01(\tH\x04R\vdescription\x88\x01\x01\x12+\n" +
+	"\x05label\x18\b \x01(\v2\x10.file.FileUploadH\x05R\x05label\x88\x01\x01\x12*\n" +
 	"\agallery\x18\t \x03(\v2\x10.file.FileUploadR\agallery\x12!\n" +
 	"\fgallery_urls\x18\r \x03(\tR\vgalleryUrls\x12\x17\n" +
 	"\atag_ids\x18\n" +
@@ -817,8 +777,7 @@ const file_card_proto_rawDesc = "" +
 	"attributes\x18\f \x01(\tR\n" +
 	"attributesB\x0e\n" +
 	"\f_category_idB\x12\n" +
-	"\x10_sub_category_idB\x0e\n" +
-	"\f_stat_kit_idB\a\n" +
+	"\x10_sub_category_idB\a\n" +
 	"\x05_nameB\v\n" +
 	"\t_subtitleB\x0e\n" +
 	"\f_descriptionB\b\n" +
@@ -863,43 +822,41 @@ var file_card_proto_goTypes = []any{
 	(*category.Category)(nil),     // 7: category.Category
 	(*category.SubCategory)(nil),  // 8: category.SubCategory
 	(*user.PublicUser)(nil),       // 9: user.PublicUser
-	(*stat.StatKit)(nil),          // 10: stat.StatKit
-	(*tag.Tag)(nil),               // 11: tag.Tag
-	(*comment.Comment)(nil),       // 12: comment.Comment
-	(*timestamppb.Timestamp)(nil), // 13: google.protobuf.Timestamp
-	(*file.FileUpload)(nil),       // 14: file.FileUpload
-	(*emptypb.Empty)(nil),         // 15: google.protobuf.Empty
+	(*tag.Tag)(nil),               // 10: tag.Tag
+	(*comment.Comment)(nil),       // 11: comment.Comment
+	(*timestamppb.Timestamp)(nil), // 12: google.protobuf.Timestamp
+	(*file.FileUpload)(nil),       // 13: file.FileUpload
+	(*emptypb.Empty)(nil),         // 14: google.protobuf.Empty
 }
 var file_card_proto_depIdxs = []int32{
 	7,  // 0: card.Card.category:type_name -> category.Category
 	8,  // 1: card.Card.sub_category:type_name -> category.SubCategory
 	9,  // 2: card.Card.author:type_name -> user.PublicUser
-	10, // 3: card.Card.stat_kit:type_name -> stat.StatKit
-	11, // 4: card.Card.tags:type_name -> tag.Tag
-	0,  // 5: card.Card.related:type_name -> card.Card
-	12, // 6: card.Card.comments:type_name -> comment.Comment
-	13, // 7: card.Card.created_at:type_name -> google.protobuf.Timestamp
-	13, // 8: card.Card.updated_at:type_name -> google.protobuf.Timestamp
-	14, // 9: card.CreateCardRequest.label:type_name -> file.FileUpload
-	14, // 10: card.CreateCardRequest.gallery:type_name -> file.FileUpload
-	0,  // 11: card.GetCardsResponse.data:type_name -> card.Card
-	14, // 12: card.UpdateCardRequest.label:type_name -> file.FileUpload
-	14, // 13: card.UpdateCardRequest.gallery:type_name -> file.FileUpload
-	1,  // 14: card.CardService.CreateCard:input_type -> card.CreateCardRequest
-	5,  // 15: card.CardService.UpdateCard:input_type -> card.UpdateCardRequest
-	6,  // 16: card.CardService.DeleteCard:input_type -> card.DeleteCardRequest
-	2,  // 17: card.CardService.GetCard:input_type -> card.GetCardRequest
-	3,  // 18: card.CardService.GetCards:input_type -> card.GetCardsRequest
-	0,  // 19: card.CardService.CreateCard:output_type -> card.Card
-	0,  // 20: card.CardService.UpdateCard:output_type -> card.Card
-	15, // 21: card.CardService.DeleteCard:output_type -> google.protobuf.Empty
-	0,  // 22: card.CardService.GetCard:output_type -> card.Card
-	4,  // 23: card.CardService.GetCards:output_type -> card.GetCardsResponse
-	19, // [19:24] is the sub-list for method output_type
-	14, // [14:19] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	10, // 3: card.Card.tags:type_name -> tag.Tag
+	0,  // 4: card.Card.related:type_name -> card.Card
+	11, // 5: card.Card.comments:type_name -> comment.Comment
+	12, // 6: card.Card.created_at:type_name -> google.protobuf.Timestamp
+	12, // 7: card.Card.updated_at:type_name -> google.protobuf.Timestamp
+	13, // 8: card.CreateCardRequest.label:type_name -> file.FileUpload
+	13, // 9: card.CreateCardRequest.gallery:type_name -> file.FileUpload
+	0,  // 10: card.GetCardsResponse.data:type_name -> card.Card
+	13, // 11: card.UpdateCardRequest.label:type_name -> file.FileUpload
+	13, // 12: card.UpdateCardRequest.gallery:type_name -> file.FileUpload
+	1,  // 13: card.CardService.CreateCard:input_type -> card.CreateCardRequest
+	5,  // 14: card.CardService.UpdateCard:input_type -> card.UpdateCardRequest
+	6,  // 15: card.CardService.DeleteCard:input_type -> card.DeleteCardRequest
+	2,  // 16: card.CardService.GetCard:input_type -> card.GetCardRequest
+	3,  // 17: card.CardService.GetCards:input_type -> card.GetCardsRequest
+	0,  // 18: card.CardService.CreateCard:output_type -> card.Card
+	0,  // 19: card.CardService.UpdateCard:output_type -> card.Card
+	14, // 20: card.CardService.DeleteCard:output_type -> google.protobuf.Empty
+	0,  // 21: card.CardService.GetCard:output_type -> card.Card
+	4,  // 22: card.CardService.GetCards:output_type -> card.GetCardsResponse
+	18, // [18:23] is the sub-list for method output_type
+	13, // [13:18] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_card_proto_init() }
@@ -907,8 +864,6 @@ func file_card_proto_init() {
 	if File_card_proto != nil {
 		return
 	}
-	file_card_proto_msgTypes[0].OneofWrappers = []any{}
-	file_card_proto_msgTypes[1].OneofWrappers = []any{}
 	file_card_proto_msgTypes[3].OneofWrappers = []any{}
 	file_card_proto_msgTypes[5].OneofWrappers = []any{}
 	type x struct{}

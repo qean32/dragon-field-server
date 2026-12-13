@@ -3,6 +3,8 @@ package repository
 import (
 	"context"
 	"errors"
+	"fmt"
+	"strings"
 
 	"gorm.io/gorm"
 
@@ -124,15 +126,19 @@ func (r *userRepository) GetUsers(ctx context.Context, req *user.GetUsersRequest
 	if take <= 0 {
 		take = defaultTake
 	}
-	if take > 30 {
+	if take > maxTake {
 		take = maxTake
 	}
 
 	q := r.db.WithContext(ctx).Model(&model.User{})
 
-	if search := req.GetSearch(); search != "" {
-		like := "%" + search + "%"
-		q = q.Where("name ILIKE ? OR email ILIKE ?", like, like)
+	if search := strings.TrimSpace(req.GetSearch()); search != "" {
+		like := "%" + strings.ToLower(search) + "%"
+		fmt.Println(like, skip, take)
+		q = q.Where(
+			"LOWER(COALESCE(name, '')) LIKE ? OR LOWER(COALESCE(email, '')) LIKE ?",
+			like, like,
+		)
 	}
 
 	var total int64

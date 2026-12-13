@@ -336,17 +336,3 @@ func statToProto(m *model.Stat) *stat.Stat {
 		Formula:     m.Formula,
 	}
 }
-
-func statKitToProto(m *model.StatKit) *stat.StatKit {
-	if m == nil {
-		return nil
-	}
-	out := &stat.StatKit{
-		Id:   int32(m.Id),
-		Name: m.Name,
-	}
-	for i := range m.Stats {
-		out.Stats = append(out.Stats, statToProto(&m.Stats[i]))
-	}
-	return out
-}

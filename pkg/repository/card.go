@@ -72,11 +72,6 @@ func (r *cardRepository) CreateCard(ctx context.Context, req *card.CreateCardReq
 		Attributes:    req.GetAttributes(),
 	}
 
-	if req.StatKitId != nil {
-		kitId := int(req.GetStatKitId())
-		m.StatKitId = &kitId
-	}
-
 	if ids := req.GetTagIds(); len(ids) > 0 {
 		if err := r.db.WithContext(ctx).Find(&m.Tags, ids).Error; err != nil {
 			r.cleanupFiles(ctx, label, gallery)
@@ -234,9 +229,6 @@ func (r *cardRepository) UpdateCard(ctx context.Context, req *card.UpdateCardReq
 	}
 	if req.GetAttributes() != "" {
 		updates["attributes"] = gorm.Expr("?::jsonb", req.GetAttributes())
-	}
-	if req.StatKitId != nil {
-		updates["stat_kit_id"] = int(req.GetStatKitId())
 	}
 
 	var (
@@ -404,12 +396,12 @@ func (r *cardRepository) DeleteCard(ctx context.Context, req *card.DeleteCardReq
 func (r *cardRepository) preload(q *gorm.DB) *gorm.DB {
 	return q.
 		Preload("Category").
+		Preload("Category.StatKit").
+		Preload("Category.StatKit.Stats").
 		Preload("SubCategory").
 		Preload("Author").
 		Preload("Tags").
-		Preload("Related").
-		Preload("StatKit").
-		Preload("StatKit.Stats")
+		Preload("Related")
 }
 
 func (r *cardRepository) reload(ctx context.Context, id int) (*card.Card, error) {
@@ -490,10 +482,6 @@ func cardToProto(m *model.Card) (*card.Card, error) {
 		CreatedAt:     timestamppb.New(m.CreatedAt),
 		UpdatedAt:     timestamppb.New(m.UpdatedAt),
 	}
-	if m.StatKitId != nil {
-		v := int32(*m.StatKitId)
-		out.StatKitId = &v
-	}
 	if m.Category != nil {
 		out.Category = categoryToProto(m.Category)
 	}
@@ -502,9 +490,6 @@ func cardToProto(m *model.Card) (*card.Card, error) {
 	}
 	if m.Author != nil {
 		out.Author = userToPublicProto(m.Author)
-	}
-	if m.StatKit != nil {
-		out.StatKit = statKitToProto(m.StatKit)
 	}
 	for i := range m.Tags {
 		out.Tags = append(out.Tags, tagToProto(&m.Tags[i]))

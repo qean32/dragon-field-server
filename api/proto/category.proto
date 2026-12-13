@@ -19,7 +19,10 @@ service CategoryService {
 message Category {
   int32 id = 1;
   string name = 2;
+  optional int32 stat_kit_id = 5;
+
   repeated SubCategory sub_categories = 3;
+  stat.StatKit stat_kit = 9;
 }
 
 message SubCategory {

@@ -8,6 +8,7 @@ import (
 	"gorm.io/gorm"
 
 	category "dfserver/gen/api/category"
+	statkit "dfserver/gen/api/stat"
 	"dfserver/pkg/model"
 )
 
@@ -39,12 +40,27 @@ func (r *categoryRepository) CreateCategory(ctx context.Context, req *category.C
 	}
 
 	m := &model.Category{Name: req.GetName()}
+	// Пробрасываем statKitId, если он передан в запросе.
+	if req.StatKitId != nil {
+		id := int(req.GetStatKitId())
+		m.StatKitId = &id
+	}
+
 	if err := r.db.WithContext(ctx).Create(m).Error; err != nil {
 		if errors.Is(err, gorm.ErrDuplicatedKey) {
 			return nil, AlreadyExistsf("category %q", req.GetName())
 		}
 		return nil, Wrap(err, "create category")
 	}
+
+	// Перечитываем с прелоадом, чтобы вернуть statKit/stats в ответе.
+	if err := r.db.WithContext(ctx).
+		Preload("StatKit.Stats").
+		Preload("SubCategories").
+		First(m, m.Id).Error; err != nil {
+		return nil, Wrap(err, "reload category")
+	}
+
 	return categoryToProto(m), nil
 }
 
@@ -56,6 +72,7 @@ func (r *categoryRepository) GetCategories(ctx context.Context, req *category.Ge
 	var rows []model.Category
 	if err := r.db.WithContext(ctx).
 		Preload("SubCategories").
+		Preload("StatKit.Stats").
 		Order("id ASC").
 		Find(&rows).Error; err != nil {
 		return nil, Wrap(err, "list categories")
@@ -161,7 +178,21 @@ func categoryToProto(m *model.Category) *category.Category {
 	if m == nil {
 		return nil
 	}
-	out := &category.Category{Id: int32(m.Id), Name: m.Name}
+
+	out := &category.Category{
+		Id:   int32(m.Id),
+		Name: m.Name,
+	}
+
+	if m.StatKitId != nil {
+		v := int32(*m.StatKitId)
+		out.StatKitId = &v
+	}
+
+	if m.StatKit != nil {
+		out.StatKit = statKitToProto(m.StatKit)
+	}
+
 	for i := range m.SubCategories {
 		out.SubCategories = append(out.SubCategories, subCategoryToProto(&m.SubCategories[i]))
 	}
@@ -177,4 +208,24 @@ func subCategoryToProto(m *model.SubCategory) *category.SubCategory {
 		Name:       m.Name,
 		CategoryId: int32(m.CategoryId),
 	}
+}
+
+func statKitToProto(m *model.StatKit) *statkit.StatKit {
+	if m == nil {
+		return nil
+	}
+	out := &statkit.StatKit{
+		Id:   int32(m.Id), // m.Id — int, конвертируем в int32
+		Name: m.Name,
+	}
+	for i := range m.Stats {
+		s := &m.Stats[i]
+		out.Stats = append(out.Stats, &statkit.Stat{
+			Id:          int32(s.Id),
+			Name:        s.Name,
+			Description: s.Description,
+			Formula:     s.Formula,
+		})
+	}
+	return out
 }

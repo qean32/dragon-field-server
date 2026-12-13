@@ -22,6 +22,9 @@ type Category struct {
 	IdType
 	Name string `json:"name" gorm:"not null;size:255;uniqueIndex"`
 
+	StatKitId *int     `json:"statKitId,omitempty" gorm:"index"`
+	StatKit   *StatKit `json:"statKit,omitempty"     gorm:"foreignKey:StatKitId"`
+
 	SubCategories []SubCategory `json:"subCategories,omitempty" gorm:"foreignKey:CategoryId;constraint:OnDelete:CASCADE;"`
 }
 
@@ -49,17 +52,15 @@ type StatKit struct {
 type Card struct {
 	IdType
 
-	CategoryId    int  `json:"categoryId"    gorm:"index;not null"`
-	SubCategoryId int  `json:"subCategoryId" gorm:"index;not null"`
-	AuthorId      int  `json:"authorId"      gorm:"index;not null"`
-	StatKitId     *int `json:"statKitId,omitempty" gorm:"index"`
+	CategoryId    int `json:"categoryId"    gorm:"index;not null"`
+	SubCategoryId int `json:"subCategoryId" gorm:"index;not null"`
+	AuthorId      int `json:"authorId"      gorm:"index;not null"`
 
 	Attributes string `json:"attributes" gorm:"type:text"`
 
 	Category    *Category    `json:"category,omitempty"    gorm:"foreignKey:CategoryId"`
 	SubCategory *SubCategory `json:"subCategory,omitempty" gorm:"foreignKey:SubCategoryId"`
 	Author      *User        `json:"author,omitempty"      gorm:"foreignKey:AuthorId"`
-	StatKit     *StatKit     `json:"statKit,omitempty"     gorm:"foreignKey:StatKitId"`
 
 	Name        string `json:"name"        gorm:"not null;size:255;index"`
 	SubTitle    string `json:"subtitle"    gorm:"column:subtitle;size:255"`
