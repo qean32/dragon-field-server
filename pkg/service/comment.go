@@ -22,7 +22,7 @@ func NewCommentServer(repo repository.CommentRepository) *CommentServer {
 }
 
 func (s *CommentServer) CreateComment(ctx context.Context, req *comment.CreateCommentRequest) (*comment.Comment, error) {
-	if req == nil || req.GetCardId() == 0 {
+	if req == nil || req.GetCardId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "card_id required")
 	}
 
@@ -37,7 +37,7 @@ func (s *CommentServer) CreateComment(ctx context.Context, req *comment.CreateCo
 }
 
 func (s *CommentServer) DeleteComment(ctx context.Context, req *comment.DeleteCommentRequest) (*emptypb.Empty, error) {
-	if req == nil || req.GetId() == 0 {
+	if req == nil || req.GetId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "id required")
 	}
 
@@ -55,32 +55,37 @@ func commentError(err error) error {
 	if err == nil {
 		return nil
 	}
-	if _, ok := status.FromError(err); ok {
-		if st, _ := status.FromError(err); st.Code() != codes.Unknown {
-			return err
-		}
+	if st, ok := status.FromError(err); ok && st.Code() != codes.Unknown {
+		return err
 	}
 
 	switch {
 	case errors.Is(err, repository.ErrReqNil),
-		errors.Is(err, repository.ErrRequired):
+		errors.Is(err, repository.ErrRequired),
+		errors.Is(err, repository.ErrInvalid):
 		return status.Error(codes.InvalidArgument, err.Error())
-	case errors.Is(err, repository.ErrNotFound),
-		errors.Is(err, repository.ErrTagsNotFound),
-		errors.Is(err, repository.ErrRelatedNotFound):
+
+	case errors.Is(err, repository.ErrNotFound):
 		return status.Error(codes.NotFound, err.Error())
+
 	case errors.Is(err, repository.ErrAlreadyExists):
 		return status.Error(codes.AlreadyExists, err.Error())
-	case errors.Is(err, repository.ErrSelfRelated):
-		return status.Error(codes.InvalidArgument, err.Error())
+
 	case errors.Is(err, repository.ErrUnauthorized):
 		return status.Error(codes.Unauthenticated, err.Error())
+
+	case errors.Is(err, repository.ErrForbidden):
+		return status.Error(codes.PermissionDenied, err.Error())
+
 	case errors.Is(err, repository.ErrFileStorageNotConfigured):
 		return status.Error(codes.FailedPrecondition, err.Error())
+
 	case errors.Is(err, context.Canceled):
 		return status.Error(codes.Canceled, "request canceled")
+
 	case errors.Is(err, context.DeadlineExceeded):
 		return status.Error(codes.DeadlineExceeded, "deadline exceeded")
+
 	default:
 		return status.Error(codes.Internal, "internal error")
 	}

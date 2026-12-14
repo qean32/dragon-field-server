@@ -2,74 +2,134 @@ package auth
 
 import (
 	"context"
-	"dfserver/gen/api/auth"
-	"strings"
-
 	"log/slog"
+	"strings"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
+
+	authpb "dfserver/gen/api/auth"
+	"dfserver/gen/api/card"
+	"dfserver/gen/api/category"
+	"dfserver/gen/api/stat"
+	"dfserver/gen/api/tag"
+	"dfserver/gen/api/user"
 )
 
-var publicMethods = map[string]bool{
-	"/auth.AuthService/Registration":     true,
-	auth.AuthService_Auth_FullMethodName: true,
-	"/auth.AuthService/Refresh":          true,
-	"/auth.AuthService/ResetPassword":    true,
+var publicMethods = map[string]struct{}{
+	authpb.AuthService_Auth_FullMethodName:           {},
+	authpb.AuthService_Registration_FullMethodName:   {},
+	authpb.AuthService_ChangePassword_FullMethodName: {},
+	authpb.AuthService_ResetPassword_FullMethodName:  {},
 
-	"/user.UserService/GetUser":  true,
-	"/user.UserService/GetUsers": true,
+	user.UserService_GetUser_FullMethodName:  {},
+	user.UserService_GetUsers_FullMethodName: {},
 
-	"/category.CategoryService/GetCategories": true,
+	category.CategoryService_GetCategories_FullMethodName: {},
 
-	"/tag.TagService/GetTags": true,
+	tag.TagService_GetTags_FullMethodName: {},
 
-	"/card.CardService/GetCard":  true,
-	"/card.CardService/GetCards": true,
+	card.CardService_GetCard_FullMethodName:  {},
+	card.CardService_GetCards_FullMethodName: {},
 
-	"/grpc.health.v1.Health/Check": true,
+	stat.StatService_GetStatKit_FullMethodName:  {},
+	stat.StatService_GetStatKits_FullMethodName: {},
+	stat.StatService_GetStat_FullMethodName:     {},
+	stat.StatService_GetStats_FullMethodName:    {},
+
+	"/grpc.health.v1.Health/Check": {},
+	"/grpc.health.v1.Health/Watch": {},
+}
+
+func isPublic(method string) bool {
+	_, ok := publicMethods[method]
+	return ok
+}
+
+const bearerPrefix = "bearer "
+
+func extractToken(md metadata.MD) (string, error) {
+	vals := md.Get("authorization")
+	if len(vals) == 0 {
+		return "", status.Error(codes.Unauthenticated, "missing token")
+	}
+	raw := vals[0]
+	if len(raw) <= len(bearerPrefix) || !strings.EqualFold(raw[:len(bearerPrefix)], bearerPrefix) {
+		return "", status.Error(codes.Unauthenticated, "invalid authorization header")
+	}
+	tok := strings.TrimSpace(raw[len(bearerPrefix):])
+	if tok == "" {
+		return "", status.Error(codes.Unauthenticated, "invalid authorization header")
+	}
+	return tok, nil
+}
+
+func authContext(ctx context.Context, jwt *JWTManager, log *slog.Logger, method string) (context.Context, error) {
+	md, ok := metadata.FromIncomingContext(ctx)
+	if !ok {
+		return nil, status.Error(codes.Unauthenticated, "missing metadata")
+	}
+	tokenStr, err := extractToken(md)
+	if err != nil {
+		return nil, err
+	}
+	claims, err := jwt.ParseToken(tokenStr)
+	if err != nil {
+		log.Warn("auth: token parse failed", "error", err, "method", method)
+		return nil, status.Error(codes.Unauthenticated, "invalid token")
+	}
+	ctx = WithUserID(ctx, claims.UserId)
+	ctx = WithClaims(ctx, claims)
+	return ctx, nil
 }
 
 func UnaryAuthInterceptor(jwt *JWTManager, log *slog.Logger) grpc.UnaryServerInterceptor {
+	if log == nil {
+		log = slog.Default()
+	}
 	return func(
 		ctx context.Context,
 		req any,
 		info *grpc.UnaryServerInfo,
 		handler grpc.UnaryHandler,
 	) (any, error) {
-		if _, ok := publicMethods[info.FullMethod]; ok {
+		if isPublic(info.FullMethod) {
 			return handler(ctx, req)
 		}
-
-		md, ok := metadata.FromIncomingContext(ctx)
-		if !ok {
-			return nil, status.Error(codes.Unauthenticated, "missing metadata")
-		}
-
-		tokens := md.Get("authorization")
-		if len(tokens) == 0 {
-			return nil, status.Error(codes.Unauthenticated, "missing token")
-		}
-
-		const prefix = "Bearer "
-		raw := tokens[0]
-		if !strings.HasPrefix(raw, prefix) {
-			return nil, status.Error(codes.Unauthenticated, "invalid authorization header")
-		}
-		tokenStr := strings.TrimSpace(raw[len(prefix):])
-		if tokenStr == "" {
-			return nil, status.Error(codes.Unauthenticated, "invalid authorization header")
-		}
-
-		claims, err := jwt.ParseToken(tokenStr)
+		ctx, err := authContext(ctx, jwt, log, info.FullMethod)
 		if err != nil {
-			log.Warn("auth: token parse failed", "error", err, "method", info.FullMethod)
-			return nil, status.Error(codes.Unauthenticated, "invalid token")
+			return nil, err
 		}
-
-		ctx = WithUserID(ctx, claims.Id)
 		return handler(ctx, req)
 	}
 }
+
+func StreamAuthInterceptor(jwt *JWTManager, log *slog.Logger) grpc.StreamServerInterceptor {
+	if log == nil {
+		log = slog.Default()
+	}
+	return func(
+		srv any,
+		ss grpc.ServerStream,
+		info *grpc.StreamServerInfo,
+		handler grpc.StreamHandler,
+	) error {
+		if isPublic(info.FullMethod) {
+			return handler(srv, ss)
+		}
+		ctx, err := authContext(ss.Context(), jwt, log, info.FullMethod)
+		if err != nil {
+			return err
+		}
+		return handler(srv, &wrappedStream{ServerStream: ss, ctx: ctx})
+	}
+}
+
+type wrappedStream struct {
+	grpc.ServerStream
+	ctx context.Context
+}
+
+func (w *wrappedStream) Context() context.Context { return w.ctx }

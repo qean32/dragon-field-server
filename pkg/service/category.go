@@ -52,7 +52,7 @@ func (s *CategoryServer) GetCategories(ctx context.Context, req *category.GetCat
 }
 
 func (s *CategoryServer) DeleteCategory(ctx context.Context, req *category.DeleteCategoryRequest) (*emptypb.Empty, error) {
-	if req == nil || req.GetId() == 0 {
+	if req == nil || req.GetId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "id required")
 	}
 
@@ -70,7 +70,7 @@ func (s *CategoryServer) CreateSubCategory(ctx context.Context, req *category.Cr
 	if req == nil || req.GetName() == "" {
 		return nil, status.Error(codes.InvalidArgument, "name required")
 	}
-	if req.GetCategoryId() == 0 {
+	if req.GetCategoryId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "category_id required")
 	}
 
@@ -85,7 +85,7 @@ func (s *CategoryServer) CreateSubCategory(ctx context.Context, req *category.Cr
 }
 
 func (s *CategoryServer) DeleteSubCategory(ctx context.Context, req *category.DeleteSubCategoryRequest) (*emptypb.Empty, error) {
-	if req == nil || req.GetId() == 0 {
+	if req == nil || req.GetId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "id required")
 	}
 
@@ -103,28 +103,40 @@ func mapCategoryError(err error) error {
 	if err == nil {
 		return nil
 	}
-	if _, ok := status.FromError(err); ok {
-		if st, _ := status.FromError(err); st.Code() != codes.Unknown {
-			return err
-		}
+	if st, ok := status.FromError(err); ok && st.Code() != codes.Unknown {
+		return err
 	}
 
 	switch {
 	case errors.Is(err, repository.ErrNotFound):
 		return status.Error(codes.NotFound, err.Error())
+
 	case errors.Is(err, repository.ErrCategoryHasChildren):
 		return status.Error(codes.FailedPrecondition, "category has subcategories")
+
 	case errors.Is(err, repository.ErrSubCategoryInUse):
 		return status.Error(codes.FailedPrecondition, "subcategory is in use")
+
 	case errors.Is(err, repository.ErrAlreadyExists):
 		return status.Error(codes.AlreadyExists, err.Error())
+
 	case errors.Is(err, repository.ErrReqNil),
-		errors.Is(err, repository.ErrRequired):
+		errors.Is(err, repository.ErrRequired),
+		errors.Is(err, repository.ErrInvalid):
 		return status.Error(codes.InvalidArgument, err.Error())
+
+	case errors.Is(err, repository.ErrUnauthorized):
+		return status.Error(codes.Unauthenticated, err.Error())
+
+	case errors.Is(err, repository.ErrForbidden):
+		return status.Error(codes.PermissionDenied, err.Error())
+
 	case errors.Is(err, context.Canceled):
 		return status.Error(codes.Canceled, "request canceled")
+
 	case errors.Is(err, context.DeadlineExceeded):
 		return status.Error(codes.DeadlineExceeded, "deadline exceeded")
+
 	default:
 		return status.Error(codes.Internal, "internal error")
 	}

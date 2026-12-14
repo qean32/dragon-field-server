@@ -21,6 +21,7 @@ import (
 const (
 	refreshTokenTTL = 30 * 24 * time.Hour
 	minPasswordLen  = 8
+	maxPasswordLen  = 72
 )
 
 type AuthServer struct {
@@ -71,6 +72,7 @@ func (s *AuthServer) Auth(ctx context.Context, req *auth.AuthRequest) (*auth.Aut
 	u, err := s.userRepo.GetUserByEmail(ctx, strings.TrimSpace(req.GetEmail()))
 	if err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
+			// Не раскрываем, что именно неверно — email или пароль.
 			return nil, status.Error(codes.Unauthenticated, "invalid credentials")
 		}
 		return nil, mapAuthError(err)
@@ -98,6 +100,8 @@ func (s *AuthServer) Refresh(ctx context.Context, req *auth.RefreshRequest) (*au
 	}
 
 	if stored.RevokedAt != nil {
+		// Использование отозванного токена — признак компрометации.
+		// Отзываем всю семью.
 		_ = s.refreshRepo.RevokeFamily(ctx, stored.Family)
 		return nil, status.Error(codes.Unauthenticated, "refresh token revoked")
 	}
@@ -158,7 +162,7 @@ func (s *AuthServer) ResetPassword(ctx context.Context, req *auth.ResetPasswordR
 		return nil, status.Error(codes.InvalidArgument, "email required")
 	}
 
-	// Намеренно не раскрываем, существует ли email
+	// Намеренно не раскрываем, существует ли email.
 	if _, err := s.userRepo.GetUserByEmail(ctx, strings.TrimSpace(req.GetEmail())); err != nil &&
 		!errors.Is(err, repository.ErrNotFound) {
 		return nil, mapAuthError(err)
@@ -172,8 +176,11 @@ func (s *AuthServer) ChangePassword(ctx context.Context, req *auth.ChangePasswor
 	if err != nil {
 		return nil, err
 	}
-	if req == nil || len(req.GetPassword()) < minPasswordLen {
-		return nil, status.Errorf(codes.InvalidArgument, "password must be at least %d chars", minPasswordLen)
+	if req == nil {
+		return nil, status.Error(codes.InvalidArgument, "request is nil")
+	}
+	if err := validatePassword(req.GetPassword()); err != nil {
+		return nil, err
 	}
 
 	u, err := s.userRepo.GetUser(ctx, userID)
@@ -196,12 +203,8 @@ func (s *AuthServer) ChangePassword(ctx context.Context, req *auth.ChangePasswor
 		return nil, mapAuthError(err)
 	}
 
-	// После смены пароля отзываем все refresh-токены пользователя — опционально,
-	// но безопаснее: старая сессия не должна жить после смены пароля.
-	// Если у repo есть метод RevokeAllForUser — раскомментируйте:
-	// if err := s.refreshRepo.RevokeAllForUser(ctx, userID); err != nil {
-	//     return nil, mapAuthError(err)
-	// }
+	// TODO: после смены пароля стоит отзывать все refresh-токены пользователя.
+	// Для этого нужен метод RevokeAllForUser в RefreshTokenRepository.
 
 	return &emptypb.Empty{}, nil
 }
@@ -242,11 +245,19 @@ func validateRegistration(req *auth.RegistrationRequest) error {
 	if strings.TrimSpace(req.GetName()) == "" {
 		return status.Error(codes.InvalidArgument, "name required")
 	}
-	if !strings.Contains(req.GetEmail(), "@") || strings.TrimSpace(req.GetEmail()) != req.GetEmail() {
+	email := req.GetEmail()
+	if !strings.Contains(email, "@") || strings.TrimSpace(email) != email {
 		return status.Error(codes.InvalidArgument, "invalid email")
 	}
-	if len(req.GetPassword()) < minPasswordLen {
+	return validatePassword(req.GetPassword())
+}
+
+func validatePassword(pwd string) error {
+	if len(pwd) < minPasswordLen {
 		return status.Errorf(codes.InvalidArgument, "password must be at least %d chars", minPasswordLen)
+	}
+	if len(pwd) > maxPasswordLen {
+		return status.Errorf(codes.InvalidArgument, "password must be at most %d bytes", maxPasswordLen)
 	}
 	return nil
 }
@@ -265,10 +276,13 @@ func mapAuthError(err error) error {
 	case errors.Is(err, repository.ErrAlreadyExists):
 		return status.Error(codes.AlreadyExists, err.Error())
 	case errors.Is(err, repository.ErrRequired),
-		errors.Is(err, repository.ErrReqNil):
+		errors.Is(err, repository.ErrReqNil),
+		errors.Is(err, repository.ErrInvalid):
 		return status.Error(codes.InvalidArgument, err.Error())
 	case errors.Is(err, repository.ErrUnauthorized):
 		return status.Error(codes.Unauthenticated, err.Error())
+	case errors.Is(err, repository.ErrForbidden):
+		return status.Error(codes.PermissionDenied, err.Error())
 	case errors.Is(err, repository.ErrRefreshTokenAlreadyRevoked):
 		return status.Error(codes.Unauthenticated, "refresh token already revoked")
 	case errors.Is(err, context.Canceled):

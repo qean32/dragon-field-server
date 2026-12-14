@@ -35,14 +35,19 @@ func (r *categoryRepository) CreateCategory(ctx context.Context, req *category.C
 	if req == nil {
 		return nil, ErrReqNil
 	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	if req.GetName() == "" {
 		return nil, Requiredf("name")
 	}
 
 	m := &model.Category{Name: req.GetName()}
-	// Пробрасываем statKitId, если он передан в запросе.
 	if req.StatKitId != nil {
 		id := int(req.GetStatKitId())
+		if id <= 0 {
+			return nil, Invalidf("stat_kit_id: must be positive")
+		}
 		m.StatKitId = &id
 	}
 
@@ -53,7 +58,6 @@ func (r *categoryRepository) CreateCategory(ctx context.Context, req *category.C
 		return nil, Wrap(err, "create category")
 	}
 
-	// Перечитываем с прелоадом, чтобы вернуть statKit/stats в ответе.
 	if err := r.db.WithContext(ctx).
 		Preload("StatKit.Stats").
 		Preload("SubCategories").
@@ -67,6 +71,9 @@ func (r *categoryRepository) CreateCategory(ctx context.Context, req *category.C
 func (r *categoryRepository) GetCategories(ctx context.Context, req *category.GetCategoriesRequest) (*category.GetCategoriesResponse, error) {
 	if req == nil {
 		return nil, ErrReqNil
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
 
 	var rows []model.Category
@@ -89,7 +96,10 @@ func (r *categoryRepository) DeleteCategory(ctx context.Context, req *category.D
 	if req == nil {
 		return nil, ErrReqNil
 	}
-	if req.GetId() == 0 {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if req.GetId() <= 0 {
 		return nil, Requiredf("id")
 	}
 
@@ -117,10 +127,13 @@ func (r *categoryRepository) CreateSubCategory(ctx context.Context, req *categor
 	if req == nil {
 		return nil, ErrReqNil
 	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	if req.GetName() == "" {
 		return nil, Requiredf("name")
 	}
-	if req.GetCategoryId() == 0 {
+	if req.GetCategoryId() <= 0 {
 		return nil, Requiredf("category_id")
 	}
 
@@ -150,7 +163,10 @@ func (r *categoryRepository) DeleteSubCategory(ctx context.Context, req *categor
 	if req == nil {
 		return nil, ErrReqNil
 	}
-	if req.GetId() == 0 {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if req.GetId() <= 0 {
 		return nil, Requiredf("id")
 	}
 
@@ -193,8 +209,11 @@ func categoryToProto(m *model.Category) *category.Category {
 		out.StatKit = statKitToProto(m.StatKit)
 	}
 
-	for i := range m.SubCategories {
-		out.SubCategories = append(out.SubCategories, subCategoryToProto(&m.SubCategories[i]))
+	if len(m.SubCategories) > 0 {
+		out.SubCategories = make([]*category.SubCategory, 0, len(m.SubCategories))
+		for i := range m.SubCategories {
+			out.SubCategories = append(out.SubCategories, subCategoryToProto(&m.SubCategories[i]))
+		}
 	}
 	return out
 }
@@ -215,17 +234,20 @@ func statKitToProto(m *model.StatKit) *statkit.StatKit {
 		return nil
 	}
 	out := &statkit.StatKit{
-		Id:   int32(m.Id), // m.Id — int, конвертируем в int32
+		Id:   int32(m.Id),
 		Name: m.Name,
 	}
-	for i := range m.Stats {
-		s := &m.Stats[i]
-		out.Stats = append(out.Stats, &statkit.Stat{
-			Id:          int32(s.Id),
-			Name:        s.Name,
-			Description: s.Description,
-			Formula:     s.Formula,
-		})
+	if len(m.Stats) > 0 {
+		out.Stats = make([]*statkit.Stat, 0, len(m.Stats))
+		for i := range m.Stats {
+			s := &m.Stats[i]
+			out.Stats = append(out.Stats, &statkit.Stat{
+				Id:          int32(s.Id),
+				Name:        s.Name,
+				Description: s.Description,
+				Formula:     s.Formula,
+			})
+		}
 	}
 	return out
 }

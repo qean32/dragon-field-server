@@ -3,18 +3,12 @@ package repository
 import (
 	"context"
 	"errors"
-	"fmt"
 	"strings"
 
 	"gorm.io/gorm"
 
 	user "dfserver/gen/api/user"
 	"dfserver/pkg/model"
-)
-
-const (
-	defaultTake = 20
-	maxTake     = 100
 )
 
 type UserRepository interface {
@@ -40,6 +34,9 @@ func (r *userRepository) GetUserByEmail(ctx context.Context, email string) (*mod
 	if email == "" {
 		return nil, Requiredf("email")
 	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 
 	var m model.User
 	err := r.db.WithContext(ctx).Where("email = ?", email).First(&m).Error
@@ -62,6 +59,9 @@ func (r *userRepository) CreateUser(ctx context.Context, name, email, passwordHa
 	if passwordHash == "" {
 		return nil, Requiredf("password_hash")
 	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 
 	m := &model.User{
 		Name:         name,
@@ -78,8 +78,11 @@ func (r *userRepository) CreateUser(ctx context.Context, name, email, passwordHa
 }
 
 func (r *userRepository) GetUser(ctx context.Context, id int) (*model.User, error) {
-	if id == 0 {
+	if id <= 0 {
 		return nil, Requiredf("id")
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
 
 	var m model.User
@@ -94,8 +97,11 @@ func (r *userRepository) GetUser(ctx context.Context, id int) (*model.User, erro
 }
 
 func (r *userRepository) GetPublicUser(ctx context.Context, id int) (*user.PublicUser, error) {
-	if id == 0 {
+	if id <= 0 {
 		return nil, Requiredf("id")
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
 
 	var m model.User
@@ -117,6 +123,9 @@ func (r *userRepository) GetUsers(ctx context.Context, req *user.GetUsersRequest
 	if req == nil {
 		return nil, 0, ErrReqNil
 	}
+	if err := ctx.Err(); err != nil {
+		return nil, 0, err
+	}
 
 	skip := int(req.GetSkip())
 	if skip < 0 {
@@ -130,24 +139,25 @@ func (r *userRepository) GetUsers(ctx context.Context, req *user.GetUsersRequest
 		take = maxTake
 	}
 
-	q := r.db.WithContext(ctx).Model(&model.User{})
-
-	if search := strings.TrimSpace(req.GetSearch()); search != "" {
-		like := "%" + strings.ToLower(search) + "%"
-		fmt.Println(like, skip, take)
-		q = q.Where(
-			"LOWER(COALESCE(name, '')) LIKE ? OR LOWER(COALESCE(email, '')) LIKE ?",
-			like, like,
-		)
+	base := func(q *gorm.DB) *gorm.DB {
+		if search := strings.TrimSpace(req.GetSearch()); search != "" {
+			like := "%" + strings.ToLower(search) + "%"
+			q = q.Where(
+				"LOWER(COALESCE(name, '')) LIKE ? OR LOWER(COALESCE(email, '')) LIKE ?",
+				like, like,
+			)
+		}
+		return q
 	}
 
 	var total int64
-	if err := q.Count(&total).Error; err != nil {
+	if err := base(r.db.WithContext(ctx).Model(&model.User{})).Count(&total).Error; err != nil {
 		return nil, 0, Wrap(err, "count users")
 	}
 
 	var rows []model.User
-	if err := q.Order("id DESC").
+	if err := base(r.db.WithContext(ctx).Model(&model.User{})).
+		Order("id DESC").
 		Offset(skip).
 		Limit(take).
 		Find(&rows).Error; err != nil {
@@ -158,8 +168,11 @@ func (r *userRepository) GetUsers(ctx context.Context, req *user.GetUsersRequest
 }
 
 func (r *userRepository) UpdateUser(ctx context.Context, id int, name, bio *string) (*model.User, error) {
-	if id == 0 {
+	if id <= 0 {
 		return nil, Requiredf("id")
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
 
 	updates := map[string]any{}
@@ -177,9 +190,6 @@ func (r *userRepository) UpdateUser(ctx context.Context, id int, name, bio *stri
 			Updates(updates)
 		if res.Error != nil {
 			return nil, Wrap(res.Error, "update user %d", id)
-		}
-		if res.RowsAffected == 0 {
-			return nil, NotFoundf("user %d", id)
 		}
 	}
 

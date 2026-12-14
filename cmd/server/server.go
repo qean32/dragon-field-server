@@ -7,9 +7,12 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"strings"
 	"time"
 
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/health"
+	healthpb "google.golang.org/grpc/health/grpc_health_v1"
 	"gorm.io/gorm"
 
 	"dfserver/cmd/config"
@@ -30,6 +33,7 @@ import (
 type Server struct {
 	grpc            *grpc.Server
 	httpSrv         *http.Server
+	health          *health.Server
 	db              *gorm.DB
 	addr            string
 	httpAddr        string
@@ -38,20 +42,28 @@ type Server struct {
 }
 
 func New(cfg config.Config, log *slog.Logger) (*Server, error) {
-	db, err := repository.Open()
+	if log == nil {
+		log = slog.Default()
+	}
+
+	db, err := repository.OpenWithConfig(repository.DBConfigFromEnv())
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("open db: %w", err)
 	}
 
 	st, err := storage.NewLocalStorage(cfg.StorageDir, cfg.StorageBaseURL)
 	if err != nil {
-		return nil, err
+		_ = repository.Close(db)
+		return nil, fmt.Errorf("init storage: %w", err)
 	}
 
 	jwtMgr, err := authpkg.NewJWTManager([]byte(cfg.JWTSecret), cfg.AccessTokenTTL)
 	if err != nil {
-		return nil, err
+		_ = repository.Close(db)
+		return nil, fmt.Errorf("init jwt: %w", err)
 	}
+
+	healthSrv := health.NewServer()
 
 	s := grpc.NewServer(
 		grpc.ChainUnaryInterceptor(
@@ -63,9 +75,16 @@ func New(cfg config.Config, log *slog.Logger) (*Server, error) {
 			}),
 			authpkg.UnaryAuthInterceptor(jwtMgr, log),
 		),
+		grpc.ChainStreamInterceptor(
+			authpkg.StreamAuthInterceptor(jwtMgr, log),
+		),
 	)
 
-	authRepo := repository.NewAuthRepository(db)
+	authRepo, err := repository.NewAuthRepository(db)
+	if err != nil {
+		_ = repository.Close(db)
+		return nil, fmt.Errorf("init auth repo: %w", err)
+	}
 	userRepo := repository.NewUserRepository(db)
 	refreshRepo := repository.NewRefreshTokenRepository(db)
 	cardRepo := repository.NewCardRepository(db, st)
@@ -89,16 +108,23 @@ func New(cfg config.Config, log *slog.Logger) (*Server, error) {
 	category.RegisterCategoryServiceServer(s, categorySrv)
 	stat.RegisterStatServiceServer(s, statSrv)
 	comment.RegisterCommentServiceServer(s, commentSrv)
+	healthpb.RegisterHealthServer(s, healthSrv)
+
+	healthSrv.SetServingStatus("", healthpb.HealthCheckResponse_SERVING)
 
 	httpSrv := &http.Server{
 		Addr:              cfg.HTTPAddr,
 		Handler:           uploadsHandler(cfg.StorageDir),
 		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       120 * time.Second,
 	}
 
 	return &Server{
 		grpc:            s,
 		httpSrv:         httpSrv,
+		health:          healthSrv,
 		db:              db,
 		addr:            cfg.Addr,
 		httpAddr:        cfg.HTTPAddr,
@@ -110,9 +136,17 @@ func New(cfg config.Config, log *slog.Logger) (*Server, error) {
 func (s *Server) Start(ctx context.Context) error {
 	lis, err := net.Listen("tcp", s.addr)
 	if err != nil {
-		return err
+		return fmt.Errorf("listen grpc %q: %w", s.addr, err)
 	}
-	s.log.Info("grpc server listening", "addr", s.addr)
+
+	httpLis, err := net.Listen("tcp", s.httpAddr)
+	if err != nil {
+		_ = lis.Close()
+		return fmt.Errorf("listen http %q: %w", s.httpAddr, err)
+	}
+
+	s.log.Info("grpc server listening", "addr", lis.Addr().String())
+	s.log.Info("http server listening", "addr", httpLis.Addr().String())
 
 	errCh := make(chan error, 2)
 
@@ -123,68 +157,85 @@ func (s *Server) Start(ctx context.Context) error {
 	}()
 
 	go func() {
-		s.log.Info("http server listening", "addr", s.httpAddr)
-		if err := s.httpSrv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		if err := s.httpSrv.Serve(httpLis); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			errCh <- fmt.Errorf("http serve: %w", err)
 		}
 	}()
 
 	select {
 	case <-ctx.Done():
-		s.log.Info("shutting down servers...")
-
-		shutdownCtx, cancel := context.WithTimeout(context.Background(), s.shutdownTimeout)
-		defer cancel()
-
-		done := make(chan struct{})
-		go func() {
-			s.grpc.GracefulStop()
-			close(done)
-		}()
-		select {
-		case <-done:
-			s.log.Info("grpc server stopped gracefully")
-		case <-shutdownCtx.Done():
-			s.log.Warn("grpc graceful shutdown timed out, forcing stop")
-			s.grpc.Stop()
-		}
-
-		if err := s.httpSrv.Shutdown(shutdownCtx); err != nil {
-			s.log.Warn("http shutdown", "err", err)
-			_ = s.httpSrv.Close()
-		} else {
-			s.log.Info("http server stopped gracefully")
-		}
-
-		return nil
+		return s.shutdown()
 	case err := <-errCh:
+		_ = s.shutdown()
 		return err
 	}
+}
+
+func (s *Server) shutdown() error {
+	s.log.Info("shutting down servers")
+
+	if s.health != nil {
+		s.health.SetServingStatus("", healthpb.HealthCheckResponse_NOT_SERVING)
+	}
+
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), s.shutdownTimeout)
+	defer cancel()
+
+	done := make(chan struct{})
+	go func() {
+		s.grpc.GracefulStop()
+		close(done)
+	}()
+	select {
+	case <-done:
+		s.log.Info("grpc server stopped gracefully")
+	case <-shutdownCtx.Done():
+		s.log.Warn("grpc graceful shutdown timed out, forcing stop")
+		s.grpc.Stop()
+	}
+
+	if err := s.httpSrv.Shutdown(shutdownCtx); err != nil {
+		s.log.Warn("http shutdown", "err", err)
+		_ = s.httpSrv.Close()
+	} else {
+		s.log.Info("http server stopped gracefully")
+	}
+
+	if err := s.Close(); err != nil {
+		s.log.Warn("close db", "err", err)
+	}
+	return nil
 }
 
 func (s *Server) Close() error {
 	if s.db == nil {
 		return nil
 	}
-	sqlDB, err := s.db.DB()
-	if err != nil {
-		return err
-	}
-	return sqlDB.Close()
+	return repository.Close(s.db)
 }
 
 func uploadsHandler(dir string) http.Handler {
 	mux := http.NewServeMux()
-	fs := http.StripPrefix("/uploads/", http.FileServer(http.Dir(dir)))
+	fileServer := http.FileServer(http.Dir(dir))
 
 	mux.Handle("/uploads/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/uploads/" || r.URL.Path == "/uploads" {
+		path := strings.TrimPrefix(r.URL.Path, "/uploads/")
+		if path == "" || strings.Contains(path, "..") || strings.ContainsAny(path, `\`) {
 			http.NotFound(w, r)
 			return
 		}
 		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-		fs.ServeHTTP(w, r)
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		r2 := r.Clone(r.Context())
+		r2.URL.Path = "/" + path
+		fileServer.ServeHTTP(w, r2)
 	}))
+
+	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("ok"))
+	})
 
 	return mux
 }

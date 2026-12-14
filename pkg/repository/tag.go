@@ -31,6 +31,9 @@ func (r *tagRepository) CreateTag(ctx context.Context, req *tag.CreateTagRequest
 	if req == nil {
 		return nil, ErrReqNil
 	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	if req.GetName() == "" {
 		return nil, Requiredf("name")
 	}
@@ -49,6 +52,9 @@ func (r *tagRepository) CreateTag(ctx context.Context, req *tag.CreateTagRequest
 func (r *tagRepository) GetTags(ctx context.Context, req *tag.GetTagsRequest) (*tag.GetTagsResponse, error) {
 	if req == nil {
 		return nil, ErrReqNil
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
 
 	q := r.db.WithContext(ctx).Model(&model.Tag{})
@@ -73,7 +79,10 @@ func (r *tagRepository) DeleteTag(ctx context.Context, req *tag.DeleteTagRequest
 	if req == nil {
 		return nil, ErrReqNil
 	}
-	if req.GetId() == 0 {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if req.GetId() <= 0 {
 		return nil, Requiredf("id")
 	}
 

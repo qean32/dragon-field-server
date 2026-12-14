@@ -37,7 +37,7 @@ func (s *StatServer) CreateStat(ctx context.Context, req *stat.CreateStatRequest
 }
 
 func (s *StatServer) GetStat(ctx context.Context, req *stat.GetStatRequest) (*stat.Stat, error) {
-	if req == nil || req.GetId() == 0 {
+	if req == nil || req.GetId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "id required")
 	}
 
@@ -67,7 +67,7 @@ func (s *StatServer) GetStats(ctx context.Context, req *stat.GetStatsRequest) (*
 }
 
 func (s *StatServer) UpdateStat(ctx context.Context, req *stat.UpdateStatRequest) (*stat.Stat, error) {
-	if req == nil || req.GetId() == 0 {
+	if req == nil || req.GetId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "id required")
 	}
 
@@ -82,7 +82,7 @@ func (s *StatServer) UpdateStat(ctx context.Context, req *stat.UpdateStatRequest
 }
 
 func (s *StatServer) DeleteStat(ctx context.Context, req *stat.DeleteStatRequest) (*emptypb.Empty, error) {
-	if req == nil || req.GetId() == 0 {
+	if req == nil || req.GetId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "id required")
 	}
 
@@ -112,7 +112,7 @@ func (s *StatServer) CreateStatKit(ctx context.Context, req *stat.CreateStatKitR
 }
 
 func (s *StatServer) GetStatKit(ctx context.Context, req *stat.GetStatKitRequest) (*stat.StatKit, error) {
-	if req == nil || req.GetId() == 0 {
+	if req == nil || req.GetId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "id required")
 	}
 
@@ -142,7 +142,7 @@ func (s *StatServer) GetStatKits(ctx context.Context, req *stat.GetStatKitsReque
 }
 
 func (s *StatServer) UpdateStatKit(ctx context.Context, req *stat.UpdateStatKitRequest) (*stat.StatKit, error) {
-	if req == nil || req.GetId() == 0 {
+	if req == nil || req.GetId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "id required")
 	}
 
@@ -157,7 +157,7 @@ func (s *StatServer) UpdateStatKit(ctx context.Context, req *stat.UpdateStatKitR
 }
 
 func (s *StatServer) DeleteStatKit(ctx context.Context, req *stat.DeleteStatKitRequest) (*emptypb.Empty, error) {
-	if req == nil || req.GetId() == 0 {
+	if req == nil || req.GetId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "id required")
 	}
 
@@ -175,24 +175,35 @@ func statError(err error) error {
 	if err == nil {
 		return nil
 	}
-	if _, ok := status.FromError(err); ok {
-		if st, _ := status.FromError(err); st.Code() != codes.Unknown {
-			return err
-		}
+	if st, ok := status.FromError(err); ok && st.Code() != codes.Unknown {
+		return err
 	}
 
 	switch {
-	case errors.Is(err, repository.ErrNotFound):
+	case errors.Is(err, repository.ErrNotFound),
+		errors.Is(err, repository.ErrTagsNotFound):
 		return status.Error(codes.NotFound, err.Error())
+
 	case errors.Is(err, repository.ErrAlreadyExists):
 		return status.Error(codes.AlreadyExists, err.Error())
+
 	case errors.Is(err, repository.ErrReqNil),
-		errors.Is(err, repository.ErrRequired):
+		errors.Is(err, repository.ErrRequired),
+		errors.Is(err, repository.ErrInvalid):
 		return status.Error(codes.InvalidArgument, err.Error())
+
+	case errors.Is(err, repository.ErrUnauthorized):
+		return status.Error(codes.Unauthenticated, err.Error())
+
+	case errors.Is(err, repository.ErrForbidden):
+		return status.Error(codes.PermissionDenied, err.Error())
+
 	case errors.Is(err, context.Canceled):
 		return status.Error(codes.Canceled, "request canceled")
+
 	case errors.Is(err, context.DeadlineExceeded):
 		return status.Error(codes.DeadlineExceeded, "deadline exceeded")
+
 	default:
 		return status.Error(codes.Internal, "internal error")
 	}

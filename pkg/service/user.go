@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"strings"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -12,6 +13,8 @@ import (
 	"dfserver/pkg/model"
 	"dfserver/pkg/repository"
 )
+
+const maxNameLen = 255
 
 type UserServer struct {
 	user.UnimplementedUserServiceServer
@@ -30,6 +33,10 @@ func (s *UserServer) UpdateUser(ctx context.Context, req *user.UpdateUserRequest
 
 	if req == nil {
 		req = &user.UpdateUserRequest{}
+	}
+
+	if err := validateUpdateUser(req); err != nil {
+		return nil, err
 	}
 
 	if req.Name == nil && req.Bio == nil {
@@ -80,6 +87,19 @@ func (s *UserServer) GetUsers(ctx context.Context, req *user.GetUsersRequest) (*
 	}, nil
 }
 
+func validateUpdateUser(req *user.UpdateUserRequest) error {
+	if req.Name != nil {
+		name := strings.TrimSpace(*req.Name)
+		if name == "" {
+			return status.Error(codes.InvalidArgument, "name cannot be empty")
+		}
+		if len(name) > maxNameLen {
+			return status.Errorf(codes.InvalidArgument, "name must be at most %d chars", maxNameLen)
+		}
+	}
+	return nil
+}
+
 func mapUserError(err error) error {
 	if err == nil {
 		return nil
@@ -91,17 +111,27 @@ func mapUserError(err error) error {
 	switch {
 	case errors.Is(err, repository.ErrNotFound):
 		return status.Error(codes.NotFound, "user not found")
+
 	case errors.Is(err, repository.ErrAlreadyExists):
 		return status.Error(codes.AlreadyExists, "email already taken")
+
 	case errors.Is(err, repository.ErrRequired),
-		errors.Is(err, repository.ErrReqNil):
+		errors.Is(err, repository.ErrReqNil),
+		errors.Is(err, repository.ErrInvalid):
 		return status.Error(codes.InvalidArgument, err.Error())
+
 	case errors.Is(err, repository.ErrUnauthorized):
 		return status.Error(codes.Unauthenticated, err.Error())
+
+	case errors.Is(err, repository.ErrForbidden):
+		return status.Error(codes.PermissionDenied, err.Error())
+
 	case errors.Is(err, context.Canceled):
 		return status.Error(codes.Canceled, "request canceled")
+
 	case errors.Is(err, context.DeadlineExceeded):
 		return status.Error(codes.DeadlineExceeded, "deadline exceeded")
+
 	default:
 		return status.Error(codes.Internal, "internal error")
 	}

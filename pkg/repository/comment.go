@@ -34,7 +34,10 @@ func (r *commentRepository) CreateComment(ctx context.Context, req *comment.Crea
 	if req == nil {
 		return nil, ErrReqNil
 	}
-	if req.GetCardId() == 0 {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if req.GetCardId() <= 0 {
 		return nil, Requiredf("card_id")
 	}
 
@@ -62,6 +65,9 @@ func (r *commentRepository) CreateComment(ctx context.Context, req *comment.Crea
 	commentFiles := req.GetFiles()
 	fileUploads := make([]*file.FileUpload, 0, len(commentFiles))
 	for _, cf := range commentFiles {
+		if cf == nil {
+			continue
+		}
 		fileUploads = append(fileUploads, &file.FileUpload{
 			Filename: cf.GetFilename(),
 			MimeType: cf.GetMimeType(),
@@ -91,7 +97,10 @@ func (r *commentRepository) DeleteComment(ctx context.Context, req *comment.Dele
 	if req == nil {
 		return nil, ErrReqNil
 	}
-	if req.GetId() == 0 {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if req.GetId() <= 0 {
 		return nil, Requiredf("id")
 	}
 
@@ -169,13 +178,17 @@ func commentToProto(m *model.Comment) (*comment.Comment, error) {
 		return nil, nil
 	}
 	out := &comment.Comment{
-		Id:        int32(m.Id),
-		CardId:    int32(m.CardId),
-		AuthorId:  int32(m.AuthorId),
-		Message:   m.Message,
-		Files:     m.Files,
-		CreatedAt: timestamppb.New(m.CreatedAt),
-		UpdatedAt: timestamppb.New(m.UpdatedAt),
+		Id:       int32(m.Id),
+		CardId:   int32(m.CardId),
+		AuthorId: int32(m.AuthorId),
+		Message:  m.Message,
+		Files:    m.Files,
+	}
+	if !m.CreatedAt.IsZero() {
+		out.CreatedAt = timestamppb.New(m.CreatedAt)
+	}
+	if !m.UpdatedAt.IsZero() {
+		out.UpdatedAt = timestamppb.New(m.UpdatedAt)
 	}
 	if m.Author != nil {
 		out.Author = userToPublicProto(m.Author)

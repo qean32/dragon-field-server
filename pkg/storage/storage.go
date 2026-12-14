@@ -7,11 +7,37 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	file "dfserver/gen/api/file"
 )
+
+type Storage interface {
+	Save(ctx context.Context, f *file.FileUpload) (string, error)
+	Delete(ctx context.Context, url string) error
+}
+
+var _ Storage = (*LocalStorage)(nil)
+
+const (
+	defaultFilePerm = 0o644
+	defaultDirPerm  = 0o755
+
+	maxFileSize = 20 << 20
+)
+
+var extRe = regexp.MustCompile(`^\.[a-z0-9]{1,10}$`)
+
+var mimeToExt = map[string]string{
+	"image/jpeg":      ".jpg",
+	"image/png":       ".png",
+	"image/webp":      ".webp",
+	"image/gif":       ".gif",
+	"application/pdf": ".pdf",
+}
 
 type LocalStorage struct {
 	dir     string
@@ -22,57 +48,106 @@ func NewLocalStorage(dir, baseURL string) (*LocalStorage, error) {
 	if dir == "" {
 		return nil, errors.New("storage: dir is empty")
 	}
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return nil, fmt.Errorf("storage: mkdir %q: %w", dir, err)
+	baseURL = strings.TrimRight(strings.TrimSpace(baseURL), "/")
+	if baseURL != "" &&
+		!strings.HasPrefix(baseURL, "http://") &&
+		!strings.HasPrefix(baseURL, "https://") &&
+		!strings.HasPrefix(baseURL, "/") {
+		return nil, fmt.Errorf("storage: invalid baseURL %q", baseURL)
 	}
-	return &LocalStorage{dir: dir, baseURL: strings.TrimRight(baseURL, "/")}, nil
+
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return nil, fmt.Errorf("storage: abs %q: %w", dir, err)
+	}
+	if err := os.MkdirAll(abs, defaultDirPerm); err != nil {
+		return nil, fmt.Errorf("storage: mkdir %q: %w", abs, err)
+	}
+	return &LocalStorage{dir: abs, baseURL: baseURL}, nil
 }
 
-var _ interface {
-	Save(context.Context, *file.FileUpload) (string, error)
-	Delete(context.Context, string) error
-} = (*LocalStorage)(nil)
-
-func (s *LocalStorage) Save(_ context.Context, f *file.FileUpload) (string, error) {
+func (s *LocalStorage) Save(ctx context.Context, f *file.FileUpload) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
 	if f == nil || len(f.GetContent()) == 0 {
 		return "", errors.New("storage: empty file")
 	}
+	if len(f.GetContent()) > maxFileSize {
+		return "", fmt.Errorf("storage: file too large (%d > %d)", len(f.GetContent()), maxFileSize)
+	}
 
-	ext := strings.ToLower(filepath.Ext(f.GetFilename()))
+	ext := sanitizeExt(f.GetFilename())
 	if ext == "" {
 		ext = extByMime(f.GetMimeType())
 	}
 
 	name, err := randomName()
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("storage: generate name: %w", err)
 	}
 	name += ext
 
-	path := filepath.Join(s.dir, name)
-	if err := os.WriteFile(path, f.GetContent(), 0o644); err != nil {
-		return "", fmt.Errorf("storage: write %q: %w", path, err)
+	fullPath := filepath.Join(s.dir, name)
+	if !isWithinDir(s.dir, fullPath) {
+		return "", fmt.Errorf("storage: path escape: %q", fullPath)
 	}
 
+	if err := atomicWrite(fullPath, f.GetContent()); err != nil {
+		return "", fmt.Errorf("storage: write %q: %w", fullPath, err)
+	}
+
+	if s.baseURL == "" {
+		return "/" + name, nil
+	}
 	return s.baseURL + "/" + name, nil
 }
 
-func (s *LocalStorage) Delete(_ context.Context, url string) error {
+func (s *LocalStorage) Delete(ctx context.Context, url string) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	if url == "" {
 		return nil
 	}
-	name := url
-	if i := strings.LastIndex(url, "/"); i >= 0 {
-		name = url[i+1:]
+
+	cleanURL := url
+	if i := strings.IndexAny(cleanURL, "?#"); i >= 0 {
+		cleanURL = cleanURL[:i]
 	}
-	if name == "" || strings.Contains(name, "..") || strings.ContainsAny(name, `/\`) {
+	name := path.Base(cleanURL)
+	if name == "" || name == "." || name == "/" {
 		return fmt.Errorf("storage: invalid name %q", name)
 	}
-	path := filepath.Join(s.dir, name)
-	if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
-		return fmt.Errorf("storage: remove %q: %w", path, err)
+	if name == ".." || strings.ContainsAny(name, `/\`) {
+		return fmt.Errorf("storage: invalid name %q", name)
+	}
+
+	fullPath := filepath.Join(s.dir, name)
+	if !isWithinDir(s.dir, fullPath) {
+		return fmt.Errorf("storage: path escape: %q", fullPath)
+	}
+
+	if err := os.Remove(fullPath); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("storage: remove %q: %w", fullPath, err)
 	}
 	return nil
+}
+
+func sanitizeExt(filename string) string {
+	if filename == "" {
+		return ""
+	}
+	base := filepath.Base(filepath.ToSlash(filename))
+	ext := strings.ToLower(filepath.Ext(base))
+	if !extRe.MatchString(ext) {
+		return ""
+	}
+	return ext
+}
+
+func extByMime(mime string) string {
+	return mimeToExt[strings.ToLower(strings.TrimSpace(mime))]
 }
 
 func randomName() (string, error) {
@@ -83,19 +158,39 @@ func randomName() (string, error) {
 	return hex.EncodeToString(b), nil
 }
 
-func extByMime(mime string) string {
-	switch strings.ToLower(mime) {
-	case "image/jpeg":
-		return ".jpg"
-	case "image/png":
-		return ".png"
-	case "image/webp":
-		return ".webp"
-	case "image/gif":
-		return ".gif"
-	default:
-		return ""
+func isWithinDir(dir, p string) bool {
+	rel, err := filepath.Rel(dir, p)
+	if err != nil {
+		return false
 	}
+	return rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 }
 
-
+func atomicWrite(dst string, data []byte) error {
+	tmp, err := os.CreateTemp(filepath.Dir(dst), ".tmp-*")
+	if err != nil {
+		return err
+	}
+	tmpName := tmp.Name()
+	cleanup := func() {
+		_ = tmp.Close()
+		_ = os.Remove(tmpName)
+	}
+	if _, err := tmp.Write(data); err != nil {
+		cleanup()
+		return err
+	}
+	if err := tmp.Chmod(defaultFilePerm); err != nil {
+		cleanup()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		_ = os.Remove(tmpName)
+		return err
+	}
+	if err := os.Rename(tmpName, dst); err != nil {
+		_ = os.Remove(tmpName)
+		return err
+	}
+	return nil
+}

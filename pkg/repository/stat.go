@@ -35,9 +35,28 @@ func NewStatRepository(db *gorm.DB) StatRepository {
 
 var _ StatRepository = (*statRepository)(nil)
 
+const (
+	statDefaultTake = 20
+	statMaxTake     = 100
+)
+
+func clampTake(take int32) int {
+	t := int(take)
+	if t <= 0 {
+		return statDefaultTake
+	}
+	if t > statMaxTake {
+		return statMaxTake
+	}
+	return t
+}
+
 func (r *statRepository) CreateStat(ctx context.Context, req *stat.CreateStatRequest) (*stat.Stat, error) {
 	if req == nil {
 		return nil, ErrReqNil
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
 	if req.GetName() == "" {
 		return nil, Requiredf("name")
@@ -49,6 +68,9 @@ func (r *statRepository) CreateStat(ctx context.Context, req *stat.CreateStatReq
 		Formula:     req.GetFormula(),
 	}
 	if err := r.db.WithContext(ctx).Create(m).Error; err != nil {
+		if errors.Is(err, gorm.ErrDuplicatedKey) {
+			return nil, AlreadyExistsf("stat %q", req.GetName())
+		}
 		return nil, Wrap(err, "create stat")
 	}
 	return statToProto(m), nil
@@ -58,7 +80,10 @@ func (r *statRepository) GetStat(ctx context.Context, req *stat.GetStatRequest) 
 	if req == nil {
 		return nil, ErrReqNil
 	}
-	if req.GetId() == 0 {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if req.GetId() <= 0 {
 		return nil, Requiredf("id")
 	}
 
@@ -76,32 +101,35 @@ func (r *statRepository) GetStats(ctx context.Context, req *stat.GetStatsRequest
 	if req == nil {
 		return nil, ErrReqNil
 	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 
 	skip := int(req.GetSkip())
 	if skip < 0 {
 		skip = 0
 	}
-	take := int(req.GetTake())
-	if take <= 0 {
-		take = 20
-	}
-	if take > 100 {
-		take = 100
-	}
+	take := clampTake(req.GetTake())
 
-	q := r.db.WithContext(ctx).Model(&model.Stat{})
-	if req.Search != nil && req.GetSearch() != "" {
-		like := "%" + req.GetSearch() + "%"
-		q = q.Where("name ILIKE ? OR description ILIKE ? OR formula ILIKE ?", like, like, like)
+	base := func(q *gorm.DB) *gorm.DB {
+		if req.Search != nil && req.GetSearch() != "" {
+			like := "%" + req.GetSearch() + "%"
+			q = q.Where("name ILIKE ? OR description ILIKE ? OR formula ILIKE ?", like, like, like)
+		}
+		return q
 	}
 
 	var total int64
-	if err := q.Count(&total).Error; err != nil {
+	if err := base(r.db.WithContext(ctx).Model(&model.Stat{})).Count(&total).Error; err != nil {
 		return nil, Wrap(err, "count stats")
 	}
 
 	var rows []model.Stat
-	if err := q.Order("id DESC").Offset(skip).Limit(take).Find(&rows).Error; err != nil {
+	if err := base(r.db.WithContext(ctx).Model(&model.Stat{})).
+		Order("id DESC").
+		Offset(skip).
+		Limit(take).
+		Find(&rows).Error; err != nil {
 		return nil, Wrap(err, "list stats")
 	}
 
@@ -116,7 +144,10 @@ func (r *statRepository) UpdateStat(ctx context.Context, req *stat.UpdateStatReq
 	if req == nil {
 		return nil, ErrReqNil
 	}
-	if req.GetId() == 0 {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if req.GetId() <= 0 {
 		return nil, Requiredf("id")
 	}
 
@@ -139,9 +170,6 @@ func (r *statRepository) UpdateStat(ctx context.Context, req *stat.UpdateStatReq
 		if res.Error != nil {
 			return nil, Wrap(res.Error, "update stat %d", req.GetId())
 		}
-		if res.RowsAffected == 0 {
-			return nil, NotFoundf("stat %d", req.GetId())
-		}
 	}
 
 	var m model.Stat
@@ -158,7 +186,10 @@ func (r *statRepository) DeleteStat(ctx context.Context, req *stat.DeleteStatReq
 	if req == nil {
 		return nil, ErrReqNil
 	}
-	if req.GetId() == 0 {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if req.GetId() <= 0 {
 		return nil, Requiredf("id")
 	}
 
@@ -176,38 +207,55 @@ func (r *statRepository) CreateStatKit(ctx context.Context, req *stat.CreateStat
 	if req == nil {
 		return nil, ErrReqNil
 	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	if req.GetName() == "" {
 		return nil, Requiredf("name")
 	}
 
-	m := &model.StatKit{Name: req.GetName()}
-	if err := r.db.WithContext(ctx).Create(m).Error; err != nil {
-		return nil, Wrap(err, "create stat kit")
-	}
+	statIDs := dedupInt32(req.GetStatIds())
 
-	if ids := req.GetStatIds(); len(ids) > 0 {
-		var stats []model.Stat
-		if err := r.db.WithContext(ctx).Find(&stats, ids).Error; err != nil {
-			return nil, Wrap(err, "load stats")
+	var created *model.StatKit
+	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		m := &model.StatKit{Name: req.GetName()}
+		if err := tx.Create(m).Error; err != nil {
+			if errors.Is(err, gorm.ErrDuplicatedKey) {
+				return AlreadyExistsf("stat kit %q", req.GetName())
+			}
+			return Wrap(err, "create stat kit")
 		}
-		if len(stats) != len(ids) {
-			return nil, ErrNotFound
-		}
-		if err := r.db.WithContext(ctx).
-			Model(&model.StatKit{IdType: model.IdType{Id: m.Id}}).
-			Association("Stats").Replace(stats); err != nil {
-			return nil, Wrap(err, "replace stats")
-		}
-	}
 
-	return r.GetStatKit(ctx, &stat.GetStatKitRequest{Id: int32(m.Id)})
+		if len(statIDs) > 0 {
+			var stats []model.Stat
+			if err := tx.Find(&stats, statIDs).Error; err != nil {
+				return Wrap(err, "load stats")
+			}
+			if len(stats) != len(statIDs) {
+				return ErrTagsNotFound
+			}
+			if err := tx.Model(&model.StatKit{IdType: model.IdType{Id: m.Id}}).
+				Association("Stats").Replace(stats); err != nil {
+				return Wrap(err, "replace stats")
+			}
+		}
+		created = m
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return r.GetStatKit(ctx, &stat.GetStatKitRequest{Id: int32(created.Id)})
 }
 
 func (r *statRepository) GetStatKit(ctx context.Context, req *stat.GetStatKitRequest) (*stat.StatKit, error) {
 	if req == nil {
 		return nil, ErrReqNil
 	}
-	if req.GetId() == 0 {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if req.GetId() <= 0 {
 		return nil, Requiredf("id")
 	}
 
@@ -227,32 +275,36 @@ func (r *statRepository) GetStatKits(ctx context.Context, req *stat.GetStatKitsR
 	if req == nil {
 		return nil, ErrReqNil
 	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 
 	skip := int(req.GetSkip())
 	if skip < 0 {
 		skip = 0
 	}
-	take := int(req.GetTake())
-	if take <= 0 {
-		take = 20
-	}
-	if take > 100 {
-		take = 100
-	}
+	take := clampTake(req.GetTake())
 
-	q := r.db.WithContext(ctx).Model(&model.StatKit{})
-	if req.Search != nil && req.GetSearch() != "" {
-		like := "%" + req.GetSearch() + "%"
-		q = q.Where("name ILIKE ?", like)
+	base := func(q *gorm.DB) *gorm.DB {
+		if req.Search != nil && req.GetSearch() != "" {
+			like := "%" + req.GetSearch() + "%"
+			q = q.Where("name ILIKE ?", like)
+		}
+		return q
 	}
 
 	var total int64
-	if err := q.Count(&total).Error; err != nil {
+	if err := base(r.db.WithContext(ctx).Model(&model.StatKit{})).Count(&total).Error; err != nil {
 		return nil, Wrap(err, "count stat kits")
 	}
 
 	var rows []model.StatKit
-	if err := q.Preload("Stats").Order("id DESC").Offset(skip).Limit(take).Find(&rows).Error; err != nil {
+	if err := base(r.db.WithContext(ctx).Model(&model.StatKit{})).
+		Preload("Stats").
+		Order("id DESC").
+		Offset(skip).
+		Limit(take).
+		Find(&rows).Error; err != nil {
 		return nil, Wrap(err, "list stat kits")
 	}
 
@@ -267,43 +319,46 @@ func (r *statRepository) UpdateStatKit(ctx context.Context, req *stat.UpdateStat
 	if req == nil {
 		return nil, ErrReqNil
 	}
-	if req.GetId() == 0 {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if req.GetId() <= 0 {
 		return nil, Requiredf("id")
 	}
 
-	updates := map[string]any{}
-	if req.Name != nil {
-		updates["name"] = req.GetName()
-	}
+	statIDs := dedupInt32(req.GetStatIds())
 
-	if len(updates) > 0 {
-		res := r.db.WithContext(ctx).
-			Model(&model.StatKit{}).
-			Where("id = ?", req.GetId()).
-			Updates(updates)
-		if res.Error != nil {
-			return nil, Wrap(res.Error, "update stat kit %d", req.GetId())
+	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		updates := map[string]any{}
+		if req.Name != nil {
+			updates["name"] = req.GetName()
 		}
-		if res.RowsAffected == 0 {
-			return nil, NotFoundf("stat kit %d", req.GetId())
+		if len(updates) > 0 {
+			if err := tx.Model(&model.StatKit{}).
+				Where("id = ?", req.GetId()).
+				Updates(updates).Error; err != nil {
+				return Wrap(err, "update stat kit %d", req.GetId())
+			}
 		}
-	}
 
-	if ids := req.GetStatIds(); len(ids) > 0 {
-		var stats []model.Stat
-		if err := r.db.WithContext(ctx).Find(&stats, ids).Error; err != nil {
-			return nil, Wrap(err, "load stats")
+		if len(statIDs) > 0 {
+			var stats []model.Stat
+			if err := tx.Find(&stats, statIDs).Error; err != nil {
+				return Wrap(err, "load stats")
+			}
+			if len(stats) != len(statIDs) {
+				return ErrTagsNotFound
+			}
+			if err := tx.Model(&model.StatKit{IdType: model.IdType{Id: int(req.GetId())}}).
+				Association("Stats").Replace(stats); err != nil {
+				return Wrap(err, "replace stats")
+			}
 		}
-		if len(stats) != len(ids) {
-			return nil, ErrNotFound
-		}
-		if err := r.db.WithContext(ctx).
-			Model(&model.StatKit{IdType: model.IdType{Id: int(req.GetId())}}).
-			Association("Stats").Replace(stats); err != nil {
-			return nil, Wrap(err, "replace stats")
-		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
 	}
-
 	return r.GetStatKit(ctx, &stat.GetStatKitRequest{Id: req.GetId()})
 }
 
@@ -311,7 +366,10 @@ func (r *statRepository) DeleteStatKit(ctx context.Context, req *stat.DeleteStat
 	if req == nil {
 		return nil, ErrReqNil
 	}
-	if req.GetId() == 0 {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if req.GetId() <= 0 {
 		return nil, Requiredf("id")
 	}
 

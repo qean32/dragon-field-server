@@ -29,7 +29,7 @@ func NewRefreshTokenRepository(db *gorm.DB) RefreshTokenRepository {
 var _ RefreshTokenRepository = (*refreshTokenRepository)(nil)
 
 func (r *refreshTokenRepository) Create(ctx context.Context, userId int, tokenHash, family string, expiresAt time.Time) (*model.RefreshToken, error) {
-	if userId == 0 {
+	if userId <= 0 {
 		return nil, Requiredf("user_id")
 	}
 	if tokenHash == "" {
@@ -41,6 +41,12 @@ func (r *refreshTokenRepository) Create(ctx context.Context, userId int, tokenHa
 	if expiresAt.IsZero() {
 		return nil, Requiredf("expires_at")
 	}
+	if !expiresAt.After(time.Now()) {
+		return nil, Invalidf("expires_at: must be in the future")
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 
 	t := &model.RefreshToken{
 		UserId:    userId,
@@ -49,6 +55,9 @@ func (r *refreshTokenRepository) Create(ctx context.Context, userId int, tokenHa
 		ExpiresAt: expiresAt,
 	}
 	if err := r.db.WithContext(ctx).Create(t).Error; err != nil {
+		if errors.Is(err, gorm.ErrDuplicatedKey) {
+			return nil, AlreadyExistsf("refresh token")
+		}
 		return nil, Wrap(err, "create refresh token")
 	}
 	return t, nil
@@ -57,6 +66,9 @@ func (r *refreshTokenRepository) Create(ctx context.Context, userId int, tokenHa
 func (r *refreshTokenRepository) FindByHash(ctx context.Context, hash string) (*model.RefreshToken, error) {
 	if hash == "" {
 		return nil, Requiredf("hash")
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
 
 	var t model.RefreshToken
@@ -71,8 +83,11 @@ func (r *refreshTokenRepository) FindByHash(ctx context.Context, hash string) (*
 }
 
 func (r *refreshTokenRepository) Revoke(ctx context.Context, id int) error {
-	if id == 0 {
+	if id <= 0 {
 		return Requiredf("id")
+	}
+	if err := ctx.Err(); err != nil {
+		return err
 	}
 
 	res := r.db.WithContext(ctx).Model(&model.RefreshToken{}).
@@ -91,6 +106,9 @@ func (r *refreshTokenRepository) RevokeFamily(ctx context.Context, family string
 	if family == "" {
 		return Requiredf("family")
 	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 
 	res := r.db.WithContext(ctx).Model(&model.RefreshToken{}).
 		Where("family = ? AND revoked_at IS NULL", family).
@@ -102,7 +120,7 @@ func (r *refreshTokenRepository) RevokeFamily(ctx context.Context, family string
 }
 
 func (r *refreshTokenRepository) Rotate(ctx context.Context, oldId int, newHash, newFamily string, newExpiresAt time.Time) (*model.RefreshToken, error) {
-	if oldId == 0 {
+	if oldId <= 0 {
 		return nil, Requiredf("old_id")
 	}
 	if newHash == "" {
@@ -113,6 +131,12 @@ func (r *refreshTokenRepository) Rotate(ctx context.Context, oldId int, newHash,
 	}
 	if newExpiresAt.IsZero() {
 		return nil, Requiredf("new_expires_at")
+	}
+	if !newExpiresAt.After(time.Now()) {
+		return nil, Invalidf("new_expires_at: must be in the future")
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
 
 	var created *model.RefreshToken
@@ -128,13 +152,14 @@ func (r *refreshTokenRepository) Rotate(ctx context.Context, oldId int, newHash,
 		if old.RevokedAt != nil {
 			return ErrRefreshTokenAlreadyRevoked
 		}
-		if old.ExpiresAt.Before(time.Now()) {
+		if !old.ExpiresAt.After(time.Now()) {
 			return NotFoundf("active refresh token %d", oldId)
 		}
 
+		now := time.Now()
 		res := tx.Model(&model.RefreshToken{}).
 			Where("id = ? AND revoked_at IS NULL", oldId).
-			Update("revoked_at", time.Now())
+			Update("revoked_at", now)
 		if res.Error != nil {
 			return Wrap(res.Error, "revoke refresh token %d", oldId)
 		}
@@ -149,6 +174,9 @@ func (r *refreshTokenRepository) Rotate(ctx context.Context, oldId int, newHash,
 			ExpiresAt: newExpiresAt,
 		}
 		if err := tx.Create(created).Error; err != nil {
+			if errors.Is(err, gorm.ErrDuplicatedKey) {
+				return AlreadyExistsf("refresh token")
+			}
 			return Wrap(err, "create rotated refresh token")
 		}
 		return nil
