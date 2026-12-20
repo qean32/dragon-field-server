@@ -33,7 +33,7 @@ func defaultDBConfig() DBConfig {
 		Host:            "localhost",
 		Port:            5432,
 		User:            "postgres",
-		Password:        "",
+		Password:        "zxczxc123",
 		Name:            "dfdb",
 		SSLMode:         "disable",
 		TimeZone:        "Europe/Samara",

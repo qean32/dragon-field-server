@@ -67,7 +67,7 @@ func Load() (Config, error) {
 		jwtSecret = defaultJWTSecret
 	}
 
-	accessTTL := 15 * time.Minute
+	accessTTL := 365 * 24 * time.Hour
 	if v := os.Getenv("JWT_ACCESS_TTL"); v != "" {
 		if d, err := time.ParseDuration(v); err == nil && d > 0 {
 			accessTTL = d
