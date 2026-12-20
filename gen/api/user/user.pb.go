@@ -9,6 +9,7 @@ package user
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -157,7 +158,7 @@ func (x *User) GetRole() string {
 	return ""
 }
 
-type UpdateUserRequest struct {
+type UpdateRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          *string                `protobuf:"bytes,2,opt,name=name,proto3,oneof" json:"name,omitempty"`
 	Bio           *string                `protobuf:"bytes,4,opt,name=bio,proto3,oneof" json:"bio,omitempty"`
@@ -165,20 +166,20 @@ type UpdateUserRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *UpdateUserRequest) Reset() {
-	*x = UpdateUserRequest{}
+func (x *UpdateRequest) Reset() {
+	*x = UpdateRequest{}
 	mi := &file_user_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *UpdateUserRequest) String() string {
+func (x *UpdateRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*UpdateUserRequest) ProtoMessage() {}
+func (*UpdateRequest) ProtoMessage() {}
 
-func (x *UpdateUserRequest) ProtoReflect() protoreflect.Message {
+func (x *UpdateRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_user_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -190,46 +191,46 @@ func (x *UpdateUserRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use UpdateUserRequest.ProtoReflect.Descriptor instead.
-func (*UpdateUserRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use UpdateRequest.ProtoReflect.Descriptor instead.
+func (*UpdateRequest) Descriptor() ([]byte, []int) {
 	return file_user_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *UpdateUserRequest) GetName() string {
+func (x *UpdateRequest) GetName() string {
 	if x != nil && x.Name != nil {
 		return *x.Name
 	}
 	return ""
 }
 
-func (x *UpdateUserRequest) GetBio() string {
+func (x *UpdateRequest) GetBio() string {
 	if x != nil && x.Bio != nil {
 		return *x.Bio
 	}
 	return ""
 }
 
-type GetUserRequest struct {
+type GetRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int32                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetUserRequest) Reset() {
-	*x = GetUserRequest{}
+func (x *GetRequest) Reset() {
+	*x = GetRequest{}
 	mi := &file_user_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetUserRequest) String() string {
+func (x *GetRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetUserRequest) ProtoMessage() {}
+func (*GetRequest) ProtoMessage() {}
 
-func (x *GetUserRequest) ProtoReflect() protoreflect.Message {
+func (x *GetRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_user_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -241,19 +242,19 @@ func (x *GetUserRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetUserRequest.ProtoReflect.Descriptor instead.
-func (*GetUserRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetRequest.ProtoReflect.Descriptor instead.
+func (*GetRequest) Descriptor() ([]byte, []int) {
 	return file_user_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *GetUserRequest) GetId() int32 {
+func (x *GetRequest) GetId() int32 {
 	if x != nil {
 		return x.Id
 	}
 	return 0
 }
 
-type GetUsersRequest struct {
+type GetListRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Skip          int32                  `protobuf:"varint,1,opt,name=skip,proto3" json:"skip,omitempty"`
 	Take          int32                  `protobuf:"varint,2,opt,name=take,proto3" json:"take,omitempty"`
@@ -262,20 +263,20 @@ type GetUsersRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetUsersRequest) Reset() {
-	*x = GetUsersRequest{}
+func (x *GetListRequest) Reset() {
+	*x = GetListRequest{}
 	mi := &file_user_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetUsersRequest) String() string {
+func (x *GetListRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetUsersRequest) ProtoMessage() {}
+func (*GetListRequest) ProtoMessage() {}
 
-func (x *GetUsersRequest) ProtoReflect() protoreflect.Message {
+func (x *GetListRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_user_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -287,33 +288,33 @@ func (x *GetUsersRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetUsersRequest.ProtoReflect.Descriptor instead.
-func (*GetUsersRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetListRequest.ProtoReflect.Descriptor instead.
+func (*GetListRequest) Descriptor() ([]byte, []int) {
 	return file_user_proto_rawDescGZIP(), []int{4}
 }
 
-func (x *GetUsersRequest) GetSkip() int32 {
+func (x *GetListRequest) GetSkip() int32 {
 	if x != nil {
 		return x.Skip
 	}
 	return 0
 }
 
-func (x *GetUsersRequest) GetTake() int32 {
+func (x *GetListRequest) GetTake() int32 {
 	if x != nil {
 		return x.Take
 	}
 	return 0
 }
 
-func (x *GetUsersRequest) GetSearch() string {
+func (x *GetListRequest) GetSearch() string {
 	if x != nil && x.Search != nil {
 		return *x.Search
 	}
 	return ""
 }
 
-type GetUsersResponse struct {
+type GetListResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Data          []*PublicUser          `protobuf:"bytes,1,rep,name=data,proto3" json:"data,omitempty"`
 	Total         int32                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
@@ -321,20 +322,20 @@ type GetUsersResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetUsersResponse) Reset() {
-	*x = GetUsersResponse{}
+func (x *GetListResponse) Reset() {
+	*x = GetListResponse{}
 	mi := &file_user_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetUsersResponse) String() string {
+func (x *GetListResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetUsersResponse) ProtoMessage() {}
+func (*GetListResponse) ProtoMessage() {}
 
-func (x *GetUsersResponse) ProtoReflect() protoreflect.Message {
+func (x *GetListResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_user_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -346,19 +347,19 @@ func (x *GetUsersResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetUsersResponse.ProtoReflect.Descriptor instead.
-func (*GetUsersResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetListResponse.ProtoReflect.Descriptor instead.
+func (*GetListResponse) Descriptor() ([]byte, []int) {
 	return file_user_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *GetUsersResponse) GetData() []*PublicUser {
+func (x *GetListResponse) GetData() []*PublicUser {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-func (x *GetUsersResponse) GetTotal() int32 {
+func (x *GetListResponse) GetTotal() int32 {
 	if x != nil {
 		return x.Total
 	}
@@ -370,7 +371,7 @@ var File_user_proto protoreflect.FileDescriptor
 const file_user_proto_rawDesc = "" +
 	"\n" +
 	"\n" +
-	"user.proto\x12\x04user\"B\n" +
+	"user.proto\x12\x04user\x1a\x1bgoogle/protobuf/empty.proto\"B\n" +
 	"\n" +
 	"PublicUser\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x12\n" +
@@ -381,27 +382,29 @@ const file_user_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
 	"\x05email\x18\x03 \x01(\tR\x05email\x12\x10\n" +
 	"\x03bio\x18\x04 \x01(\tR\x03bio\x12\x12\n" +
-	"\x04role\x18\x05 \x01(\tR\x04role\"T\n" +
-	"\x11UpdateUserRequest\x12\x17\n" +
+	"\x04role\x18\x05 \x01(\tR\x04role\"P\n" +
+	"\rUpdateRequest\x12\x17\n" +
 	"\x04name\x18\x02 \x01(\tH\x00R\x04name\x88\x01\x01\x12\x15\n" +
 	"\x03bio\x18\x04 \x01(\tH\x01R\x03bio\x88\x01\x01B\a\n" +
 	"\x05_nameB\x06\n" +
-	"\x04_bio\" \n" +
-	"\x0eGetUserRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x05R\x02id\"a\n" +
-	"\x0fGetUsersRequest\x12\x12\n" +
+	"\x04_bio\"\x1c\n" +
+	"\n" +
+	"GetRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x05R\x02id\"`\n" +
+	"\x0eGetListRequest\x12\x12\n" +
 	"\x04skip\x18\x01 \x01(\x05R\x04skip\x12\x12\n" +
 	"\x04take\x18\x02 \x01(\x05R\x04take\x12\x1b\n" +
 	"\x06search\x18\x03 \x01(\tH\x00R\x06search\x88\x01\x01B\t\n" +
-	"\a_search\"N\n" +
-	"\x10GetUsersResponse\x12$\n" +
+	"\a_search\"M\n" +
+	"\x0fGetListResponse\x12$\n" +
 	"\x04data\x18\x01 \x03(\v2\x10.user.PublicUserR\x04data\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x05R\x05total2\xb4\x01\n" +
-	"\vUserService\x127\n" +
-	"\n" +
-	"UpdateUser\x12\x17.user.UpdateUserRequest\x1a\x10.user.PublicUser\x121\n" +
-	"\aGetUser\x12\x14.user.GetUserRequest\x1a\x10.user.PublicUser\x129\n" +
-	"\bGetUsers\x12\x15.user.GetUsersRequest\x1a\x16.user.GetUsersResponseB\fZ\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total2\xcb\x01\n" +
+	"\vUserService\x12/\n" +
+	"\x06Update\x12\x13.user.UpdateRequest\x1a\x10.user.PublicUser\x12(\n" +
+	"\x02Me\x12\x16.google.protobuf.Empty\x1a\n" +
+	".user.User\x12)\n" +
+	"\x03Get\x12\x10.user.GetRequest\x1a\x10.user.PublicUser\x126\n" +
+	"\aGetList\x12\x14.user.GetListRequest\x1a\x15.user.GetListResponseB\fZ\n" +
 	"/user;userb\x06proto3"
 
 var (
@@ -418,23 +421,26 @@ func file_user_proto_rawDescGZIP() []byte {
 
 var file_user_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_user_proto_goTypes = []any{
-	(*PublicUser)(nil),        // 0: user.PublicUser
-	(*User)(nil),              // 1: user.User
-	(*UpdateUserRequest)(nil), // 2: user.UpdateUserRequest
-	(*GetUserRequest)(nil),    // 3: user.GetUserRequest
-	(*GetUsersRequest)(nil),   // 4: user.GetUsersRequest
-	(*GetUsersResponse)(nil),  // 5: user.GetUsersResponse
+	(*PublicUser)(nil),      // 0: user.PublicUser
+	(*User)(nil),            // 1: user.User
+	(*UpdateRequest)(nil),   // 2: user.UpdateRequest
+	(*GetRequest)(nil),      // 3: user.GetRequest
+	(*GetListRequest)(nil),  // 4: user.GetListRequest
+	(*GetListResponse)(nil), // 5: user.GetListResponse
+	(*emptypb.Empty)(nil),   // 6: google.protobuf.Empty
 }
 var file_user_proto_depIdxs = []int32{
-	0, // 0: user.GetUsersResponse.data:type_name -> user.PublicUser
-	2, // 1: user.UserService.UpdateUser:input_type -> user.UpdateUserRequest
-	3, // 2: user.UserService.GetUser:input_type -> user.GetUserRequest
-	4, // 3: user.UserService.GetUsers:input_type -> user.GetUsersRequest
-	0, // 4: user.UserService.UpdateUser:output_type -> user.PublicUser
-	0, // 5: user.UserService.GetUser:output_type -> user.PublicUser
-	5, // 6: user.UserService.GetUsers:output_type -> user.GetUsersResponse
-	4, // [4:7] is the sub-list for method output_type
-	1, // [1:4] is the sub-list for method input_type
+	0, // 0: user.GetListResponse.data:type_name -> user.PublicUser
+	2, // 1: user.UserService.Update:input_type -> user.UpdateRequest
+	6, // 2: user.UserService.Me:input_type -> google.protobuf.Empty
+	3, // 3: user.UserService.Get:input_type -> user.GetRequest
+	4, // 4: user.UserService.GetList:input_type -> user.GetListRequest
+	0, // 5: user.UserService.Update:output_type -> user.PublicUser
+	1, // 6: user.UserService.Me:output_type -> user.User
+	0, // 7: user.UserService.Get:output_type -> user.PublicUser
+	5, // 8: user.UserService.GetList:output_type -> user.GetListResponse
+	5, // [5:9] is the sub-list for method output_type
+	1, // [1:5] is the sub-list for method input_type
 	1, // [1:1] is the sub-list for extension type_name
 	1, // [1:1] is the sub-list for extension extendee
 	0, // [0:1] is the sub-list for field type_name

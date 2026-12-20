@@ -74,27 +74,27 @@ func (x *Tag) GetName() string {
 	return ""
 }
 
-type CreateTagRequest struct {
+type CreateRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateTagRequest) Reset() {
-	*x = CreateTagRequest{}
+func (x *CreateRequest) Reset() {
+	*x = CreateRequest{}
 	mi := &file_tag_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateTagRequest) String() string {
+func (x *CreateRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateTagRequest) ProtoMessage() {}
+func (*CreateRequest) ProtoMessage() {}
 
-func (x *CreateTagRequest) ProtoReflect() protoreflect.Message {
+func (x *CreateRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_tag_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -106,39 +106,39 @@ func (x *CreateTagRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateTagRequest.ProtoReflect.Descriptor instead.
-func (*CreateTagRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use CreateRequest.ProtoReflect.Descriptor instead.
+func (*CreateRequest) Descriptor() ([]byte, []int) {
 	return file_tag_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *CreateTagRequest) GetName() string {
+func (x *CreateRequest) GetName() string {
 	if x != nil {
 		return x.Name
 	}
 	return ""
 }
 
-type GetTagsRequest struct {
+type GetListRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Search        *string                `protobuf:"bytes,1,opt,name=search,proto3,oneof" json:"search,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetTagsRequest) Reset() {
-	*x = GetTagsRequest{}
+func (x *GetListRequest) Reset() {
+	*x = GetListRequest{}
 	mi := &file_tag_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetTagsRequest) String() string {
+func (x *GetListRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetTagsRequest) ProtoMessage() {}
+func (*GetListRequest) ProtoMessage() {}
 
-func (x *GetTagsRequest) ProtoReflect() protoreflect.Message {
+func (x *GetListRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_tag_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -150,39 +150,39 @@ func (x *GetTagsRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetTagsRequest.ProtoReflect.Descriptor instead.
-func (*GetTagsRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetListRequest.ProtoReflect.Descriptor instead.
+func (*GetListRequest) Descriptor() ([]byte, []int) {
 	return file_tag_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *GetTagsRequest) GetSearch() string {
+func (x *GetListRequest) GetSearch() string {
 	if x != nil && x.Search != nil {
 		return *x.Search
 	}
 	return ""
 }
 
-type GetTagsResponse struct {
+type GetListResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Data          []*Tag                 `protobuf:"bytes,1,rep,name=data,proto3" json:"data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetTagsResponse) Reset() {
-	*x = GetTagsResponse{}
+func (x *GetListResponse) Reset() {
+	*x = GetListResponse{}
 	mi := &file_tag_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetTagsResponse) String() string {
+func (x *GetListResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetTagsResponse) ProtoMessage() {}
+func (*GetListResponse) ProtoMessage() {}
 
-func (x *GetTagsResponse) ProtoReflect() protoreflect.Message {
+func (x *GetListResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_tag_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -194,39 +194,39 @@ func (x *GetTagsResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetTagsResponse.ProtoReflect.Descriptor instead.
-func (*GetTagsResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetListResponse.ProtoReflect.Descriptor instead.
+func (*GetListResponse) Descriptor() ([]byte, []int) {
 	return file_tag_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *GetTagsResponse) GetData() []*Tag {
+func (x *GetListResponse) GetData() []*Tag {
 	if x != nil {
 		return x.Data
 	}
 	return nil
 }
 
-type DeleteTagRequest struct {
+type DeleteRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int32                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DeleteTagRequest) Reset() {
-	*x = DeleteTagRequest{}
+func (x *DeleteRequest) Reset() {
+	*x = DeleteRequest{}
 	mi := &file_tag_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DeleteTagRequest) String() string {
+func (x *DeleteRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DeleteTagRequest) ProtoMessage() {}
+func (*DeleteRequest) ProtoMessage() {}
 
-func (x *DeleteTagRequest) ProtoReflect() protoreflect.Message {
+func (x *DeleteRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_tag_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -238,12 +238,12 @@ func (x *DeleteTagRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DeleteTagRequest.ProtoReflect.Descriptor instead.
-func (*DeleteTagRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use DeleteRequest.ProtoReflect.Descriptor instead.
+func (*DeleteRequest) Descriptor() ([]byte, []int) {
 	return file_tag_proto_rawDescGZIP(), []int{4}
 }
 
-func (x *DeleteTagRequest) GetId() int32 {
+func (x *DeleteRequest) GetId() int32 {
 	if x != nil {
 		return x.Id
 	}
@@ -257,21 +257,21 @@ const file_tag_proto_rawDesc = "" +
 	"\ttag.proto\x12\x03tag\x1a\x1bgoogle/protobuf/empty.proto\")\n" +
 	"\x03Tag\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\"&\n" +
-	"\x10CreateTagRequest\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"#\n" +
+	"\rCreateRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"8\n" +
-	"\x0eGetTagsRequest\x12\x1b\n" +
+	"\x0eGetListRequest\x12\x1b\n" +
 	"\x06search\x18\x01 \x01(\tH\x00R\x06search\x88\x01\x01B\t\n" +
 	"\a_search\"/\n" +
-	"\x0fGetTagsResponse\x12\x1c\n" +
-	"\x04data\x18\x01 \x03(\v2\b.tag.TagR\x04data\"\"\n" +
-	"\x10DeleteTagRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x05R\x02id2\xac\x01\n" +
+	"\x0fGetListResponse\x12\x1c\n" +
+	"\x04data\x18\x01 \x03(\v2\b.tag.TagR\x04data\"\x1f\n" +
+	"\rDeleteRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x05R\x02id2\xa0\x01\n" +
 	"\n" +
-	"TagService\x12,\n" +
-	"\tCreateTag\x12\x15.tag.CreateTagRequest\x1a\b.tag.Tag\x12:\n" +
-	"\tDeleteTag\x12\x15.tag.DeleteTagRequest\x1a\x16.google.protobuf.Empty\x124\n" +
-	"\aGetTags\x12\x13.tag.GetTagsRequest\x1a\x14.tag.GetTagsResponseB\n" +
+	"TagService\x12&\n" +
+	"\x06Create\x12\x12.tag.CreateRequest\x1a\b.tag.Tag\x124\n" +
+	"\x06Delete\x12\x12.tag.DeleteRequest\x1a\x16.google.protobuf.Empty\x124\n" +
+	"\aGetList\x12\x13.tag.GetListRequest\x1a\x14.tag.GetListResponseB\n" +
 	"Z\b/tag;tagb\x06proto3"
 
 var (
@@ -288,21 +288,21 @@ func file_tag_proto_rawDescGZIP() []byte {
 
 var file_tag_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_tag_proto_goTypes = []any{
-	(*Tag)(nil),              // 0: tag.Tag
-	(*CreateTagRequest)(nil), // 1: tag.CreateTagRequest
-	(*GetTagsRequest)(nil),   // 2: tag.GetTagsRequest
-	(*GetTagsResponse)(nil),  // 3: tag.GetTagsResponse
-	(*DeleteTagRequest)(nil), // 4: tag.DeleteTagRequest
-	(*emptypb.Empty)(nil),    // 5: google.protobuf.Empty
+	(*Tag)(nil),             // 0: tag.Tag
+	(*CreateRequest)(nil),   // 1: tag.CreateRequest
+	(*GetListRequest)(nil),  // 2: tag.GetListRequest
+	(*GetListResponse)(nil), // 3: tag.GetListResponse
+	(*DeleteRequest)(nil),   // 4: tag.DeleteRequest
+	(*emptypb.Empty)(nil),   // 5: google.protobuf.Empty
 }
 var file_tag_proto_depIdxs = []int32{
-	0, // 0: tag.GetTagsResponse.data:type_name -> tag.Tag
-	1, // 1: tag.TagService.CreateTag:input_type -> tag.CreateTagRequest
-	4, // 2: tag.TagService.DeleteTag:input_type -> tag.DeleteTagRequest
-	2, // 3: tag.TagService.GetTags:input_type -> tag.GetTagsRequest
-	0, // 4: tag.TagService.CreateTag:output_type -> tag.Tag
-	5, // 5: tag.TagService.DeleteTag:output_type -> google.protobuf.Empty
-	3, // 6: tag.TagService.GetTags:output_type -> tag.GetTagsResponse
+	0, // 0: tag.GetListResponse.data:type_name -> tag.Tag
+	1, // 1: tag.TagService.Create:input_type -> tag.CreateRequest
+	4, // 2: tag.TagService.Delete:input_type -> tag.DeleteRequest
+	2, // 3: tag.TagService.GetList:input_type -> tag.GetListRequest
+	0, // 4: tag.TagService.Create:output_type -> tag.Tag
+	5, // 5: tag.TagService.Delete:output_type -> google.protobuf.Empty
+	3, // 6: tag.TagService.GetList:output_type -> tag.GetListResponse
 	4, // [4:7] is the sub-list for method output_type
 	1, // [1:4] is the sub-list for method input_type
 	1, // [1:1] is the sub-list for extension type_name

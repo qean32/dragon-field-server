@@ -7,10 +7,10 @@ option go_package = "/tag;tag";
 import "google/protobuf/empty.proto";
 
 service TagService {
-  rpc CreateTag(CreateTagRequest) returns (Tag);
-  rpc DeleteTag(DeleteTagRequest) returns (google.protobuf.Empty);
+  rpc Create(CreateRequest) returns (Tag);
+  rpc Delete(DeleteRequest) returns (google.protobuf.Empty);
 
-  rpc GetTags(GetTagsRequest) returns (GetTagsResponse);
+  rpc GetList(GetListRequest) returns (GetListResponse);
 }
 
 message Tag {
@@ -18,18 +18,18 @@ message Tag {
   string name = 2;
 }
 
-message CreateTagRequest {
+message CreateRequest {
   string name = 1;
 }
 
-message GetTagsRequest {
+message GetListRequest {
   optional string search = 1;
 }
 
-message GetTagsResponse {
+message GetListResponse {
   repeated Tag data = 1;
 }
 
-message DeleteTagRequest {
+message DeleteRequest {
   int32 id = 1;
 }

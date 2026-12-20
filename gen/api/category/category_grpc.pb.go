@@ -20,22 +20,22 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	CategoryService_CreateCategory_FullMethodName    = "/category.CategoryService/CreateCategory"
-	CategoryService_DeleteCategory_FullMethodName    = "/category.CategoryService/DeleteCategory"
-	CategoryService_GetCategories_FullMethodName     = "/category.CategoryService/GetCategories"
-	CategoryService_CreateSubCategory_FullMethodName = "/category.CategoryService/CreateSubCategory"
-	CategoryService_DeleteSubCategory_FullMethodName = "/category.CategoryService/DeleteSubCategory"
+	CategoryService_Create_FullMethodName    = "/category.CategoryService/Create"
+	CategoryService_Delete_FullMethodName    = "/category.CategoryService/Delete"
+	CategoryService_GetList_FullMethodName   = "/category.CategoryService/GetList"
+	CategoryService_CreateSub_FullMethodName = "/category.CategoryService/CreateSub"
+	CategoryService_DeleteSub_FullMethodName = "/category.CategoryService/DeleteSub"
 )
 
 // CategoryServiceClient is the client API for CategoryService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type CategoryServiceClient interface {
-	CreateCategory(ctx context.Context, in *CreateCategoryRequest, opts ...grpc.CallOption) (*Category, error)
-	DeleteCategory(ctx context.Context, in *DeleteCategoryRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
-	GetCategories(ctx context.Context, in *GetCategoriesRequest, opts ...grpc.CallOption) (*GetCategoriesResponse, error)
-	CreateSubCategory(ctx context.Context, in *CreateSubCategoryRequest, opts ...grpc.CallOption) (*SubCategory, error)
-	DeleteSubCategory(ctx context.Context, in *DeleteSubCategoryRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	Create(ctx context.Context, in *CreateRequest, opts ...grpc.CallOption) (*Category, error)
+	Delete(ctx context.Context, in *DeleteRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	GetList(ctx context.Context, in *GetListRequest, opts ...grpc.CallOption) (*GetListResponse, error)
+	CreateSub(ctx context.Context, in *CreateSubRequest, opts ...grpc.CallOption) (*SubCategory, error)
+	DeleteSub(ctx context.Context, in *DeleteSubRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
 
 type categoryServiceClient struct {
@@ -46,50 +46,50 @@ func NewCategoryServiceClient(cc grpc.ClientConnInterface) CategoryServiceClient
 	return &categoryServiceClient{cc}
 }
 
-func (c *categoryServiceClient) CreateCategory(ctx context.Context, in *CreateCategoryRequest, opts ...grpc.CallOption) (*Category, error) {
+func (c *categoryServiceClient) Create(ctx context.Context, in *CreateRequest, opts ...grpc.CallOption) (*Category, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Category)
-	err := c.cc.Invoke(ctx, CategoryService_CreateCategory_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, CategoryService_Create_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *categoryServiceClient) DeleteCategory(ctx context.Context, in *DeleteCategoryRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+func (c *categoryServiceClient) Delete(ctx context.Context, in *DeleteRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
-	err := c.cc.Invoke(ctx, CategoryService_DeleteCategory_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, CategoryService_Delete_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *categoryServiceClient) GetCategories(ctx context.Context, in *GetCategoriesRequest, opts ...grpc.CallOption) (*GetCategoriesResponse, error) {
+func (c *categoryServiceClient) GetList(ctx context.Context, in *GetListRequest, opts ...grpc.CallOption) (*GetListResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetCategoriesResponse)
-	err := c.cc.Invoke(ctx, CategoryService_GetCategories_FullMethodName, in, out, cOpts...)
+	out := new(GetListResponse)
+	err := c.cc.Invoke(ctx, CategoryService_GetList_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *categoryServiceClient) CreateSubCategory(ctx context.Context, in *CreateSubCategoryRequest, opts ...grpc.CallOption) (*SubCategory, error) {
+func (c *categoryServiceClient) CreateSub(ctx context.Context, in *CreateSubRequest, opts ...grpc.CallOption) (*SubCategory, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SubCategory)
-	err := c.cc.Invoke(ctx, CategoryService_CreateSubCategory_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, CategoryService_CreateSub_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *categoryServiceClient) DeleteSubCategory(ctx context.Context, in *DeleteSubCategoryRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+func (c *categoryServiceClient) DeleteSub(ctx context.Context, in *DeleteSubRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
-	err := c.cc.Invoke(ctx, CategoryService_DeleteSubCategory_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, CategoryService_DeleteSub_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -100,11 +100,11 @@ func (c *categoryServiceClient) DeleteSubCategory(ctx context.Context, in *Delet
 // All implementations must embed UnimplementedCategoryServiceServer
 // for forward compatibility.
 type CategoryServiceServer interface {
-	CreateCategory(context.Context, *CreateCategoryRequest) (*Category, error)
-	DeleteCategory(context.Context, *DeleteCategoryRequest) (*emptypb.Empty, error)
-	GetCategories(context.Context, *GetCategoriesRequest) (*GetCategoriesResponse, error)
-	CreateSubCategory(context.Context, *CreateSubCategoryRequest) (*SubCategory, error)
-	DeleteSubCategory(context.Context, *DeleteSubCategoryRequest) (*emptypb.Empty, error)
+	Create(context.Context, *CreateRequest) (*Category, error)
+	Delete(context.Context, *DeleteRequest) (*emptypb.Empty, error)
+	GetList(context.Context, *GetListRequest) (*GetListResponse, error)
+	CreateSub(context.Context, *CreateSubRequest) (*SubCategory, error)
+	DeleteSub(context.Context, *DeleteSubRequest) (*emptypb.Empty, error)
 	mustEmbedUnimplementedCategoryServiceServer()
 }
 
@@ -115,20 +115,20 @@ type CategoryServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedCategoryServiceServer struct{}
 
-func (UnimplementedCategoryServiceServer) CreateCategory(context.Context, *CreateCategoryRequest) (*Category, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateCategory not implemented")
+func (UnimplementedCategoryServiceServer) Create(context.Context, *CreateRequest) (*Category, error) {
+	return nil, status.Error(codes.Unimplemented, "method Create not implemented")
 }
-func (UnimplementedCategoryServiceServer) DeleteCategory(context.Context, *DeleteCategoryRequest) (*emptypb.Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteCategory not implemented")
+func (UnimplementedCategoryServiceServer) Delete(context.Context, *DeleteRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method Delete not implemented")
 }
-func (UnimplementedCategoryServiceServer) GetCategories(context.Context, *GetCategoriesRequest) (*GetCategoriesResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetCategories not implemented")
+func (UnimplementedCategoryServiceServer) GetList(context.Context, *GetListRequest) (*GetListResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetList not implemented")
 }
-func (UnimplementedCategoryServiceServer) CreateSubCategory(context.Context, *CreateSubCategoryRequest) (*SubCategory, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateSubCategory not implemented")
+func (UnimplementedCategoryServiceServer) CreateSub(context.Context, *CreateSubRequest) (*SubCategory, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateSub not implemented")
 }
-func (UnimplementedCategoryServiceServer) DeleteSubCategory(context.Context, *DeleteSubCategoryRequest) (*emptypb.Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteSubCategory not implemented")
+func (UnimplementedCategoryServiceServer) DeleteSub(context.Context, *DeleteSubRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteSub not implemented")
 }
 func (UnimplementedCategoryServiceServer) mustEmbedUnimplementedCategoryServiceServer() {}
 func (UnimplementedCategoryServiceServer) testEmbeddedByValue()                         {}
@@ -151,92 +151,92 @@ func RegisterCategoryServiceServer(s grpc.ServiceRegistrar, srv CategoryServiceS
 	s.RegisterService(&CategoryService_ServiceDesc, srv)
 }
 
-func _CategoryService_CreateCategory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateCategoryRequest)
+func _CategoryService_Create_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CategoryServiceServer).CreateCategory(ctx, in)
+		return srv.(CategoryServiceServer).Create(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CategoryService_CreateCategory_FullMethodName,
+		FullMethod: CategoryService_Create_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CategoryServiceServer).CreateCategory(ctx, req.(*CreateCategoryRequest))
+		return srv.(CategoryServiceServer).Create(ctx, req.(*CreateRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CategoryService_DeleteCategory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeleteCategoryRequest)
+func _CategoryService_Delete_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CategoryServiceServer).DeleteCategory(ctx, in)
+		return srv.(CategoryServiceServer).Delete(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CategoryService_DeleteCategory_FullMethodName,
+		FullMethod: CategoryService_Delete_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CategoryServiceServer).DeleteCategory(ctx, req.(*DeleteCategoryRequest))
+		return srv.(CategoryServiceServer).Delete(ctx, req.(*DeleteRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CategoryService_GetCategories_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetCategoriesRequest)
+func _CategoryService_GetList_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetListRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CategoryServiceServer).GetCategories(ctx, in)
+		return srv.(CategoryServiceServer).GetList(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CategoryService_GetCategories_FullMethodName,
+		FullMethod: CategoryService_GetList_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CategoryServiceServer).GetCategories(ctx, req.(*GetCategoriesRequest))
+		return srv.(CategoryServiceServer).GetList(ctx, req.(*GetListRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CategoryService_CreateSubCategory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateSubCategoryRequest)
+func _CategoryService_CreateSub_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateSubRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CategoryServiceServer).CreateSubCategory(ctx, in)
+		return srv.(CategoryServiceServer).CreateSub(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CategoryService_CreateSubCategory_FullMethodName,
+		FullMethod: CategoryService_CreateSub_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CategoryServiceServer).CreateSubCategory(ctx, req.(*CreateSubCategoryRequest))
+		return srv.(CategoryServiceServer).CreateSub(ctx, req.(*CreateSubRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CategoryService_DeleteSubCategory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeleteSubCategoryRequest)
+func _CategoryService_DeleteSub_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteSubRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CategoryServiceServer).DeleteSubCategory(ctx, in)
+		return srv.(CategoryServiceServer).DeleteSub(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CategoryService_DeleteSubCategory_FullMethodName,
+		FullMethod: CategoryService_DeleteSub_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CategoryServiceServer).DeleteSubCategory(ctx, req.(*DeleteSubCategoryRequest))
+		return srv.(CategoryServiceServer).DeleteSub(ctx, req.(*DeleteSubRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -249,24 +249,24 @@ var CategoryService_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*CategoryServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "CreateCategory",
-			Handler:    _CategoryService_CreateCategory_Handler,
+			MethodName: "Create",
+			Handler:    _CategoryService_Create_Handler,
 		},
 		{
-			MethodName: "DeleteCategory",
-			Handler:    _CategoryService_DeleteCategory_Handler,
+			MethodName: "Delete",
+			Handler:    _CategoryService_Delete_Handler,
 		},
 		{
-			MethodName: "GetCategories",
-			Handler:    _CategoryService_GetCategories_Handler,
+			MethodName: "GetList",
+			Handler:    _CategoryService_GetList_Handler,
 		},
 		{
-			MethodName: "CreateSubCategory",
-			Handler:    _CategoryService_CreateSubCategory_Handler,
+			MethodName: "CreateSub",
+			Handler:    _CategoryService_CreateSub_Handler,
 		},
 		{
-			MethodName: "DeleteSubCategory",
-			Handler:    _CategoryService_DeleteSubCategory_Handler,
+			MethodName: "DeleteSub",
+			Handler:    _CategoryService_DeleteSub_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

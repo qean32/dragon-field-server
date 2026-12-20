@@ -22,8 +22,8 @@ type Category struct {
 	IdType
 	Name string `json:"name" gorm:"not null;size:255;uniqueIndex"`
 
-	StatKitId *int     `json:"statKitId,omitempty" gorm:"index"`
-	StatKit   *StatKit `json:"statKit,omitempty"     gorm:"foreignKey:StatKitId"`
+	AttributePatternId *int              `json:"attributePatternId,omitempty" gorm:"index"`
+	AttributePattern   *AttributePattern `json:"attributePattern,omitempty"   gorm:"foreignKey:AttributePatternId"`
 
 	SubCategories []SubCategory `json:"subCategories,omitempty" gorm:"foreignKey:CategoryId;constraint:OnDelete:CASCADE;"`
 }
@@ -36,17 +36,17 @@ type SubCategory struct {
 	Category   *Category `json:"category,omitempty" gorm:"foreignKey:CategoryId"`
 }
 
-type Stat struct {
+type Attribute struct {
 	IdType
 	Name        string `json:"name"        gorm:"not null;size:255;uniqueIndex"`
 	Description string `json:"description" gorm:"type:text"`
 	Formula     string `json:"formula"     gorm:"type:text"`
 }
 
-type StatKit struct {
+type AttributePattern struct {
 	IdType
-	Name  string `json:"name" gorm:"not null;size:255;uniqueIndex"`
-	Stats []Stat `json:"stats,omitempty" gorm:"many2many:statkit_stats;constraint:OnDelete:CASCADE;"`
+	Name       string      `json:"name" gorm:"not null;size:255;uniqueIndex"`
+	Attributes []Attribute `json:"attributes,omitempty" gorm:"many2many:attributepattern_attributes;constraint:OnDelete:CASCADE;"`
 }
 
 type Card struct {

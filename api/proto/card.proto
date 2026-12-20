@@ -10,16 +10,15 @@ import "user.proto";
 import "tag.proto";
 import "category.proto";
 import "comment.proto";
-import "stat.proto";
 import "file.proto";
 
 service CardService {
-  rpc CreateCard(CreateCardRequest) returns (Card);
-  rpc UpdateCard(UpdateCardRequest) returns (Card);
-  rpc DeleteCard(DeleteCardRequest) returns (google.protobuf.Empty);
+  rpc Create(CreateRequest) returns (Card);
+  rpc Update(UpdateRequest) returns (Card);
+  rpc Delete(DeleteRequest) returns (google.protobuf.Empty);
 
-  rpc GetCard(GetCardRequest) returns (Card);
-  rpc GetCards(GetCardsRequest) returns (GetCardsResponse);
+  rpc Get(GetRequest) returns (Card);
+  rpc GetList(GetListRequest) returns (GetListResponse);
 }
 
 message Card {
@@ -50,10 +49,10 @@ message Card {
   string attributes = 20;
 }
 
-message CreateCardRequest {
+message CreateRequest {
   int32 category_id = 1;
   int32 sub_category_id = 2;
-  optional int32 stat_kit_id = 3;
+  optional int32 attribute_pattern_id = 3;
 
   string name = 4;
   string subtitle = 5;
@@ -68,11 +67,11 @@ message CreateCardRequest {
   string attributes = 11;
 }
 
-message GetCardRequest {
+message GetRequest {
   int32 id = 1;
 }
 
-message GetCardsRequest {
+message GetListRequest {
   int32 skip = 1;
   int32 take = 2;
 
@@ -84,12 +83,12 @@ message GetCardsRequest {
   repeated int32 tag_ids = 7;
 }
 
-message GetCardsResponse {
+message GetListResponse {
   repeated Card data = 1;
   int32 total = 2;
 }
 
-message UpdateCardRequest {
+message UpdateRequest {
   int32 id = 1;
 
   optional int32 category_id = 2;
@@ -109,6 +108,6 @@ message UpdateCardRequest {
   string attributes = 12;
 }
 
-message DeleteCardRequest {
+message DeleteRequest {
   int32 id = 1;
 }

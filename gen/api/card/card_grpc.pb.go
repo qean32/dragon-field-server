@@ -20,22 +20,22 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	CardService_CreateCard_FullMethodName = "/card.CardService/CreateCard"
-	CardService_UpdateCard_FullMethodName = "/card.CardService/UpdateCard"
-	CardService_DeleteCard_FullMethodName = "/card.CardService/DeleteCard"
-	CardService_GetCard_FullMethodName    = "/card.CardService/GetCard"
-	CardService_GetCards_FullMethodName   = "/card.CardService/GetCards"
+	CardService_Create_FullMethodName  = "/card.CardService/Create"
+	CardService_Update_FullMethodName  = "/card.CardService/Update"
+	CardService_Delete_FullMethodName  = "/card.CardService/Delete"
+	CardService_Get_FullMethodName     = "/card.CardService/Get"
+	CardService_GetList_FullMethodName = "/card.CardService/GetList"
 )
 
 // CardServiceClient is the client API for CardService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type CardServiceClient interface {
-	CreateCard(ctx context.Context, in *CreateCardRequest, opts ...grpc.CallOption) (*Card, error)
-	UpdateCard(ctx context.Context, in *UpdateCardRequest, opts ...grpc.CallOption) (*Card, error)
-	DeleteCard(ctx context.Context, in *DeleteCardRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
-	GetCard(ctx context.Context, in *GetCardRequest, opts ...grpc.CallOption) (*Card, error)
-	GetCards(ctx context.Context, in *GetCardsRequest, opts ...grpc.CallOption) (*GetCardsResponse, error)
+	Create(ctx context.Context, in *CreateRequest, opts ...grpc.CallOption) (*Card, error)
+	Update(ctx context.Context, in *UpdateRequest, opts ...grpc.CallOption) (*Card, error)
+	Delete(ctx context.Context, in *DeleteRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	Get(ctx context.Context, in *GetRequest, opts ...grpc.CallOption) (*Card, error)
+	GetList(ctx context.Context, in *GetListRequest, opts ...grpc.CallOption) (*GetListResponse, error)
 }
 
 type cardServiceClient struct {
@@ -46,50 +46,50 @@ func NewCardServiceClient(cc grpc.ClientConnInterface) CardServiceClient {
 	return &cardServiceClient{cc}
 }
 
-func (c *cardServiceClient) CreateCard(ctx context.Context, in *CreateCardRequest, opts ...grpc.CallOption) (*Card, error) {
+func (c *cardServiceClient) Create(ctx context.Context, in *CreateRequest, opts ...grpc.CallOption) (*Card, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Card)
-	err := c.cc.Invoke(ctx, CardService_CreateCard_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, CardService_Create_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *cardServiceClient) UpdateCard(ctx context.Context, in *UpdateCardRequest, opts ...grpc.CallOption) (*Card, error) {
+func (c *cardServiceClient) Update(ctx context.Context, in *UpdateRequest, opts ...grpc.CallOption) (*Card, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Card)
-	err := c.cc.Invoke(ctx, CardService_UpdateCard_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, CardService_Update_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *cardServiceClient) DeleteCard(ctx context.Context, in *DeleteCardRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+func (c *cardServiceClient) Delete(ctx context.Context, in *DeleteRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
-	err := c.cc.Invoke(ctx, CardService_DeleteCard_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, CardService_Delete_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *cardServiceClient) GetCard(ctx context.Context, in *GetCardRequest, opts ...grpc.CallOption) (*Card, error) {
+func (c *cardServiceClient) Get(ctx context.Context, in *GetRequest, opts ...grpc.CallOption) (*Card, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Card)
-	err := c.cc.Invoke(ctx, CardService_GetCard_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, CardService_Get_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *cardServiceClient) GetCards(ctx context.Context, in *GetCardsRequest, opts ...grpc.CallOption) (*GetCardsResponse, error) {
+func (c *cardServiceClient) GetList(ctx context.Context, in *GetListRequest, opts ...grpc.CallOption) (*GetListResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetCardsResponse)
-	err := c.cc.Invoke(ctx, CardService_GetCards_FullMethodName, in, out, cOpts...)
+	out := new(GetListResponse)
+	err := c.cc.Invoke(ctx, CardService_GetList_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -100,11 +100,11 @@ func (c *cardServiceClient) GetCards(ctx context.Context, in *GetCardsRequest, o
 // All implementations must embed UnimplementedCardServiceServer
 // for forward compatibility.
 type CardServiceServer interface {
-	CreateCard(context.Context, *CreateCardRequest) (*Card, error)
-	UpdateCard(context.Context, *UpdateCardRequest) (*Card, error)
-	DeleteCard(context.Context, *DeleteCardRequest) (*emptypb.Empty, error)
-	GetCard(context.Context, *GetCardRequest) (*Card, error)
-	GetCards(context.Context, *GetCardsRequest) (*GetCardsResponse, error)
+	Create(context.Context, *CreateRequest) (*Card, error)
+	Update(context.Context, *UpdateRequest) (*Card, error)
+	Delete(context.Context, *DeleteRequest) (*emptypb.Empty, error)
+	Get(context.Context, *GetRequest) (*Card, error)
+	GetList(context.Context, *GetListRequest) (*GetListResponse, error)
 	mustEmbedUnimplementedCardServiceServer()
 }
 
@@ -115,20 +115,20 @@ type CardServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedCardServiceServer struct{}
 
-func (UnimplementedCardServiceServer) CreateCard(context.Context, *CreateCardRequest) (*Card, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateCard not implemented")
+func (UnimplementedCardServiceServer) Create(context.Context, *CreateRequest) (*Card, error) {
+	return nil, status.Error(codes.Unimplemented, "method Create not implemented")
 }
-func (UnimplementedCardServiceServer) UpdateCard(context.Context, *UpdateCardRequest) (*Card, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateCard not implemented")
+func (UnimplementedCardServiceServer) Update(context.Context, *UpdateRequest) (*Card, error) {
+	return nil, status.Error(codes.Unimplemented, "method Update not implemented")
 }
-func (UnimplementedCardServiceServer) DeleteCard(context.Context, *DeleteCardRequest) (*emptypb.Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteCard not implemented")
+func (UnimplementedCardServiceServer) Delete(context.Context, *DeleteRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method Delete not implemented")
 }
-func (UnimplementedCardServiceServer) GetCard(context.Context, *GetCardRequest) (*Card, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetCard not implemented")
+func (UnimplementedCardServiceServer) Get(context.Context, *GetRequest) (*Card, error) {
+	return nil, status.Error(codes.Unimplemented, "method Get not implemented")
 }
-func (UnimplementedCardServiceServer) GetCards(context.Context, *GetCardsRequest) (*GetCardsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetCards not implemented")
+func (UnimplementedCardServiceServer) GetList(context.Context, *GetListRequest) (*GetListResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetList not implemented")
 }
 func (UnimplementedCardServiceServer) mustEmbedUnimplementedCardServiceServer() {}
 func (UnimplementedCardServiceServer) testEmbeddedByValue()                     {}
@@ -151,92 +151,92 @@ func RegisterCardServiceServer(s grpc.ServiceRegistrar, srv CardServiceServer) {
 	s.RegisterService(&CardService_ServiceDesc, srv)
 }
 
-func _CardService_CreateCard_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateCardRequest)
+func _CardService_Create_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CardServiceServer).CreateCard(ctx, in)
+		return srv.(CardServiceServer).Create(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CardService_CreateCard_FullMethodName,
+		FullMethod: CardService_Create_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CardServiceServer).CreateCard(ctx, req.(*CreateCardRequest))
+		return srv.(CardServiceServer).Create(ctx, req.(*CreateRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CardService_UpdateCard_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateCardRequest)
+func _CardService_Update_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CardServiceServer).UpdateCard(ctx, in)
+		return srv.(CardServiceServer).Update(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CardService_UpdateCard_FullMethodName,
+		FullMethod: CardService_Update_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CardServiceServer).UpdateCard(ctx, req.(*UpdateCardRequest))
+		return srv.(CardServiceServer).Update(ctx, req.(*UpdateRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CardService_DeleteCard_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeleteCardRequest)
+func _CardService_Delete_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CardServiceServer).DeleteCard(ctx, in)
+		return srv.(CardServiceServer).Delete(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CardService_DeleteCard_FullMethodName,
+		FullMethod: CardService_Delete_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CardServiceServer).DeleteCard(ctx, req.(*DeleteCardRequest))
+		return srv.(CardServiceServer).Delete(ctx, req.(*DeleteRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CardService_GetCard_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetCardRequest)
+func _CardService_Get_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CardServiceServer).GetCard(ctx, in)
+		return srv.(CardServiceServer).Get(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CardService_GetCard_FullMethodName,
+		FullMethod: CardService_Get_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CardServiceServer).GetCard(ctx, req.(*GetCardRequest))
+		return srv.(CardServiceServer).Get(ctx, req.(*GetRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CardService_GetCards_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetCardsRequest)
+func _CardService_GetList_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetListRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(CardServiceServer).GetCards(ctx, in)
+		return srv.(CardServiceServer).GetList(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: CardService_GetCards_FullMethodName,
+		FullMethod: CardService_GetList_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CardServiceServer).GetCards(ctx, req.(*GetCardsRequest))
+		return srv.(CardServiceServer).GetList(ctx, req.(*GetListRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -249,24 +249,24 @@ var CardService_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*CardServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "CreateCard",
-			Handler:    _CardService_CreateCard_Handler,
+			MethodName: "Create",
+			Handler:    _CardService_Create_Handler,
 		},
 		{
-			MethodName: "UpdateCard",
-			Handler:    _CardService_UpdateCard_Handler,
+			MethodName: "Update",
+			Handler:    _CardService_Update_Handler,
 		},
 		{
-			MethodName: "DeleteCard",
-			Handler:    _CardService_DeleteCard_Handler,
+			MethodName: "Delete",
+			Handler:    _CardService_Delete_Handler,
 		},
 		{
-			MethodName: "GetCard",
-			Handler:    _CardService_GetCard_Handler,
+			MethodName: "Get",
+			Handler:    _CardService_Get_Handler,
 		},
 		{
-			MethodName: "GetCards",
-			Handler:    _CardService_GetCards_Handler,
+			MethodName: "GetList",
+			Handler:    _CardService_GetList_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

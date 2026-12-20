@@ -7,16 +7,11 @@ option go_package = "/comment;comment";
 import "google/protobuf/empty.proto";
 import "google/protobuf/timestamp.proto";
 import "user.proto";
+import "file.proto";
 
 service CommentService {
-  rpc CreateComment(CreateCommentRequest) returns (Comment);
-  rpc DeleteComment(DeleteCommentRequest) returns (google.protobuf.Empty);
-}
-
-message FileUpload {
-  string filename = 1;
-  string mime_type = 2;
-  bytes content = 3;
+  rpc Create(CreateRequest) returns (Comment);
+  rpc Delete(DeleteRequest) returns (google.protobuf.Empty);
 }
 
 message Comment {
@@ -34,12 +29,12 @@ message Comment {
   google.protobuf.Timestamp updated_at = 8;
 }
 
-message CreateCommentRequest {
+message CreateRequest {
   int32 card_id = 1;
   string message = 2;
-  repeated FileUpload files = 3;
+  repeated file.FileUpload files = 3;
 }
 
-message DeleteCommentRequest {
+message DeleteRequest {
   int32 id = 1;
 }

@@ -4,11 +4,14 @@ package user;
 
 option go_package = "/user;user";
 
-service UserService {
-  rpc UpdateUser(UpdateUserRequest) returns (PublicUser);
+import "google/protobuf/empty.proto";
 
-  rpc GetUser(GetUserRequest) returns (PublicUser);
-  rpc GetUsers(GetUsersRequest) returns (GetUsersResponse);
+service UserService {
+  rpc Update(UpdateRequest) returns (PublicUser);
+
+  rpc Me(google.protobuf.Empty) returns (user.User);
+  rpc Get(GetRequest) returns (PublicUser);
+  rpc GetList(GetListRequest) returns (GetListResponse);
 }
 
 message PublicUser {
@@ -25,23 +28,23 @@ message User {
   string role = 5;
 }
 
-message UpdateUserRequest {
+message UpdateRequest {
   optional string name = 2;
   optional string bio = 4;
 }
 
-message GetUserRequest {
+message GetRequest {
   int32 id = 1;
 }
 
-message GetUsersRequest {
+message GetListRequest {
   int32 skip = 1;
   int32 take = 2;
 
   optional string search = 3;
 }
 
-message GetUsersResponse {
+message GetListResponse {
   repeated PublicUser data = 1;
   int32 total = 2;
 }

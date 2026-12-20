@@ -5,24 +5,25 @@ package category;
 option go_package = "/category;category";
 
 import "google/protobuf/empty.proto";
+import "attribute.proto";
 
 service CategoryService {
-  rpc CreateCategory(CreateCategoryRequest) returns (Category);
-  rpc DeleteCategory(DeleteCategoryRequest) returns (google.protobuf.Empty);
+  rpc Create(CreateRequest) returns (Category);
+  rpc Delete(DeleteRequest) returns (google.protobuf.Empty);
 
-  rpc GetCategories(GetCategoriesRequest) returns (GetCategoriesResponse);
+  rpc GetList(GetListRequest) returns (GetListResponse);
 
-  rpc CreateSubCategory(CreateSubCategoryRequest) returns (SubCategory);
-  rpc DeleteSubCategory(DeleteSubCategoryRequest) returns (google.protobuf.Empty);
+  rpc CreateSub(CreateSubRequest) returns (SubCategory);
+  rpc DeleteSub(DeleteSubRequest) returns (google.protobuf.Empty);
 }
 
 message Category {
   int32 id = 1;
   string name = 2;
-  optional int32 stat_kit_id = 5;
+  optional int32 attribute_pattern_id = 5;
 
   repeated SubCategory sub_categories = 3;
-  stat.StatKit stat_kit = 9;
+  attribute.AttributePattern attribute_pattern = 9;
 }
 
 message SubCategory {
@@ -31,25 +32,25 @@ message SubCategory {
   int32 category_id = 3;
 }
 
-message CreateCategoryRequest {
+message CreateRequest {
   string name = 1;
 }
 
-message GetCategoriesRequest {}
+message GetListRequest {}
 
-message GetCategoriesResponse {
+message GetListResponse {
   repeated Category data = 1;
 }
 
-message DeleteCategoryRequest {
+message DeleteRequest {
   int32 id = 1;
 }
 
-message CreateSubCategoryRequest {
+message CreateSubRequest {
   int32 category_id = 1;
   string name = 2;
 }
 
-message DeleteSubCategoryRequest {
+message DeleteSubRequest {
   int32 id = 1;
 }

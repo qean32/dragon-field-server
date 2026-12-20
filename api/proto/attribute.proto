@@ -1,0 +1,96 @@
+syntax = "proto3";
+
+package attribute;
+
+option go_package = "/attribute;attribute";
+
+import "google/protobuf/empty.proto";
+
+service AttributeService {
+  rpc Create(CreateRequest) returns (Attribute);
+  rpc Update(UpdateRequest) returns (Attribute);
+  rpc Delete(DeleteRequest) returns (google.protobuf.Empty);
+  rpc Get(GetRequest) returns (Attribute);
+  rpc GetList(GetListRequest) returns (GetListResponse);
+
+  rpc CreatePattern(CreatePatternRequest) returns (AttributePattern);
+  rpc UpdatePattern(UpdatePatternRequest) returns (AttributePattern);
+  rpc DeletePattern(DeletePatternRequest) returns (google.protobuf.Empty);
+  rpc GetPattern(GetPatternRequest) returns (AttributePattern);
+  rpc GetPatternList(GetPatternListRequest) returns (GetPatternListResponse);
+}
+
+message Attribute {
+  int32 id = 1;
+  string name = 2;
+  string description = 3;
+  string formula = 4;
+}
+
+message AttributePattern {
+  int32 id = 1;
+  string name = 2;
+  repeated Attribute attributes = 3;
+}
+
+message CreateRequest {
+  string name = 1;
+  string description = 2;
+  string formula = 3;
+}
+
+message UpdateRequest {
+  int32 id = 1;
+  optional string name = 2;
+  optional string description = 3;
+  optional string formula = 4;
+}
+
+message DeleteRequest {
+  int32 id = 1;
+}
+
+message GetRequest {
+  int32 id = 1;
+}
+
+message GetListRequest {
+  int32 skip = 1;
+  int32 take = 2;
+  optional string search = 3;
+}
+
+message GetListResponse {
+  repeated Attribute data = 1;
+  int32 total = 2;
+}
+
+message CreatePatternRequest {
+  string name = 1;
+  repeated int32 attribute_ids = 2;
+}
+
+message UpdatePatternRequest {
+  int32 id = 1;
+  optional string name = 2;
+  repeated int32 attribute_ids = 3;
+}
+
+message DeletePatternRequest {
+  int32 id = 1;
+}
+
+message GetPatternRequest {
+  int32 id = 1;
+}
+
+message GetPatternListRequest {
+  int32 skip = 1;
+  int32 take = 2;
+  optional string search = 3;
+}
+
+message GetPatternListResponse {
+  repeated AttributePattern data = 1;
+  int32 total = 2;
+}

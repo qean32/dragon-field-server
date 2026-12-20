@@ -7,6 +7,7 @@
 package comment
 
 import (
+	file "dfserver/gen/api/file"
 	user "dfserver/gen/api/user"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -24,66 +25,6 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-type FileUpload struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Filename      string                 `protobuf:"bytes,1,opt,name=filename,proto3" json:"filename,omitempty"`
-	MimeType      string                 `protobuf:"bytes,2,opt,name=mime_type,json=mimeType,proto3" json:"mime_type,omitempty"`
-	Content       []byte                 `protobuf:"bytes,3,opt,name=content,proto3" json:"content,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *FileUpload) Reset() {
-	*x = FileUpload{}
-	mi := &file_comment_proto_msgTypes[0]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *FileUpload) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*FileUpload) ProtoMessage() {}
-
-func (x *FileUpload) ProtoReflect() protoreflect.Message {
-	mi := &file_comment_proto_msgTypes[0]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use FileUpload.ProtoReflect.Descriptor instead.
-func (*FileUpload) Descriptor() ([]byte, []int) {
-	return file_comment_proto_rawDescGZIP(), []int{0}
-}
-
-func (x *FileUpload) GetFilename() string {
-	if x != nil {
-		return x.Filename
-	}
-	return ""
-}
-
-func (x *FileUpload) GetMimeType() string {
-	if x != nil {
-		return x.MimeType
-	}
-	return ""
-}
-
-func (x *FileUpload) GetContent() []byte {
-	if x != nil {
-		return x.Content
-	}
-	return nil
-}
-
 type Comment struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int32                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -100,7 +41,7 @@ type Comment struct {
 
 func (x *Comment) Reset() {
 	*x = Comment{}
-	mi := &file_comment_proto_msgTypes[1]
+	mi := &file_comment_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -112,7 +53,7 @@ func (x *Comment) String() string {
 func (*Comment) ProtoMessage() {}
 
 func (x *Comment) ProtoReflect() protoreflect.Message {
-	mi := &file_comment_proto_msgTypes[1]
+	mi := &file_comment_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -125,7 +66,7 @@ func (x *Comment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Comment.ProtoReflect.Descriptor instead.
 func (*Comment) Descriptor() ([]byte, []int) {
-	return file_comment_proto_rawDescGZIP(), []int{1}
+	return file_comment_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *Comment) GetId() int32 {
@@ -184,30 +125,30 @@ func (x *Comment) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
-type CreateCommentRequest struct {
+type CreateRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	CardId        int32                  `protobuf:"varint,1,opt,name=card_id,json=cardId,proto3" json:"card_id,omitempty"`
 	Message       string                 `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
-	Files         []*FileUpload          `protobuf:"bytes,3,rep,name=files,proto3" json:"files,omitempty"`
+	Files         []*file.FileUpload     `protobuf:"bytes,3,rep,name=files,proto3" json:"files,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateCommentRequest) Reset() {
-	*x = CreateCommentRequest{}
-	mi := &file_comment_proto_msgTypes[2]
+func (x *CreateRequest) Reset() {
+	*x = CreateRequest{}
+	mi := &file_comment_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateCommentRequest) String() string {
+func (x *CreateRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateCommentRequest) ProtoMessage() {}
+func (*CreateRequest) ProtoMessage() {}
 
-func (x *CreateCommentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_comment_proto_msgTypes[2]
+func (x *CreateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_comment_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -218,54 +159,54 @@ func (x *CreateCommentRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateCommentRequest.ProtoReflect.Descriptor instead.
-func (*CreateCommentRequest) Descriptor() ([]byte, []int) {
-	return file_comment_proto_rawDescGZIP(), []int{2}
+// Deprecated: Use CreateRequest.ProtoReflect.Descriptor instead.
+func (*CreateRequest) Descriptor() ([]byte, []int) {
+	return file_comment_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *CreateCommentRequest) GetCardId() int32 {
+func (x *CreateRequest) GetCardId() int32 {
 	if x != nil {
 		return x.CardId
 	}
 	return 0
 }
 
-func (x *CreateCommentRequest) GetMessage() string {
+func (x *CreateRequest) GetMessage() string {
 	if x != nil {
 		return x.Message
 	}
 	return ""
 }
 
-func (x *CreateCommentRequest) GetFiles() []*FileUpload {
+func (x *CreateRequest) GetFiles() []*file.FileUpload {
 	if x != nil {
 		return x.Files
 	}
 	return nil
 }
 
-type DeleteCommentRequest struct {
+type DeleteRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int32                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DeleteCommentRequest) Reset() {
-	*x = DeleteCommentRequest{}
-	mi := &file_comment_proto_msgTypes[3]
+func (x *DeleteRequest) Reset() {
+	*x = DeleteRequest{}
+	mi := &file_comment_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DeleteCommentRequest) String() string {
+func (x *DeleteRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DeleteCommentRequest) ProtoMessage() {}
+func (*DeleteRequest) ProtoMessage() {}
 
-func (x *DeleteCommentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_comment_proto_msgTypes[3]
+func (x *DeleteRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_comment_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -276,12 +217,12 @@ func (x *DeleteCommentRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DeleteCommentRequest.ProtoReflect.Descriptor instead.
-func (*DeleteCommentRequest) Descriptor() ([]byte, []int) {
-	return file_comment_proto_rawDescGZIP(), []int{3}
+// Deprecated: Use DeleteRequest.ProtoReflect.Descriptor instead.
+func (*DeleteRequest) Descriptor() ([]byte, []int) {
+	return file_comment_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *DeleteCommentRequest) GetId() int32 {
+func (x *DeleteRequest) GetId() int32 {
 	if x != nil {
 		return x.Id
 	}
@@ -293,12 +234,8 @@ var File_comment_proto protoreflect.FileDescriptor
 const file_comment_proto_rawDesc = "" +
 	"\n" +
 	"\rcomment.proto\x12\acomment\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\n" +
-	"user.proto\"_\n" +
-	"\n" +
-	"FileUpload\x12\x1a\n" +
-	"\bfilename\x18\x01 \x01(\tR\bfilename\x12\x1b\n" +
-	"\tmime_type\x18\x02 \x01(\tR\bmimeType\x12\x18\n" +
-	"\acontent\x18\x03 \x01(\fR\acontent\"\x9f\x02\n" +
+	"user.proto\x1a\n" +
+	"file.proto\"\x9f\x02\n" +
 	"\aComment\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x17\n" +
 	"\acard_id\x18\x02 \x01(\x05R\x06cardId\x12\x1b\n" +
@@ -309,16 +246,16 @@ const file_comment_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"t\n" +
-	"\x14CreateCommentRequest\x12\x17\n" +
+	"updated_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"j\n" +
+	"\rCreateRequest\x12\x17\n" +
 	"\acard_id\x18\x01 \x01(\x05R\x06cardId\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\x12)\n" +
-	"\x05files\x18\x03 \x03(\v2\x13.comment.FileUploadR\x05files\"&\n" +
-	"\x14DeleteCommentRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x05R\x02id2\x9a\x01\n" +
-	"\x0eCommentService\x12@\n" +
-	"\rCreateComment\x12\x1d.comment.CreateCommentRequest\x1a\x10.comment.Comment\x12F\n" +
-	"\rDeleteComment\x12\x1d.comment.DeleteCommentRequest\x1a\x16.google.protobuf.EmptyB\x12Z\x10/comment;commentb\x06proto3"
+	"\amessage\x18\x02 \x01(\tR\amessage\x12&\n" +
+	"\x05files\x18\x03 \x03(\v2\x10.file.FileUploadR\x05files\"\x1f\n" +
+	"\rDeleteRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x05R\x02id2~\n" +
+	"\x0eCommentService\x122\n" +
+	"\x06Create\x12\x16.comment.CreateRequest\x1a\x10.comment.Comment\x128\n" +
+	"\x06Delete\x12\x16.comment.DeleteRequest\x1a\x16.google.protobuf.EmptyB\x12Z\x10/comment;commentb\x06proto3"
 
 var (
 	file_comment_proto_rawDescOnce sync.Once
@@ -332,25 +269,25 @@ func file_comment_proto_rawDescGZIP() []byte {
 	return file_comment_proto_rawDescData
 }
 
-var file_comment_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_comment_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_comment_proto_goTypes = []any{
-	(*FileUpload)(nil),            // 0: comment.FileUpload
-	(*Comment)(nil),               // 1: comment.Comment
-	(*CreateCommentRequest)(nil),  // 2: comment.CreateCommentRequest
-	(*DeleteCommentRequest)(nil),  // 3: comment.DeleteCommentRequest
-	(*user.PublicUser)(nil),       // 4: user.PublicUser
-	(*timestamppb.Timestamp)(nil), // 5: google.protobuf.Timestamp
+	(*Comment)(nil),               // 0: comment.Comment
+	(*CreateRequest)(nil),         // 1: comment.CreateRequest
+	(*DeleteRequest)(nil),         // 2: comment.DeleteRequest
+	(*user.PublicUser)(nil),       // 3: user.PublicUser
+	(*timestamppb.Timestamp)(nil), // 4: google.protobuf.Timestamp
+	(*file.FileUpload)(nil),       // 5: file.FileUpload
 	(*emptypb.Empty)(nil),         // 6: google.protobuf.Empty
 }
 var file_comment_proto_depIdxs = []int32{
-	4, // 0: comment.Comment.author:type_name -> user.PublicUser
-	5, // 1: comment.Comment.created_at:type_name -> google.protobuf.Timestamp
-	5, // 2: comment.Comment.updated_at:type_name -> google.protobuf.Timestamp
-	0, // 3: comment.CreateCommentRequest.files:type_name -> comment.FileUpload
-	2, // 4: comment.CommentService.CreateComment:input_type -> comment.CreateCommentRequest
-	3, // 5: comment.CommentService.DeleteComment:input_type -> comment.DeleteCommentRequest
-	1, // 6: comment.CommentService.CreateComment:output_type -> comment.Comment
-	6, // 7: comment.CommentService.DeleteComment:output_type -> google.protobuf.Empty
+	3, // 0: comment.Comment.author:type_name -> user.PublicUser
+	4, // 1: comment.Comment.created_at:type_name -> google.protobuf.Timestamp
+	4, // 2: comment.Comment.updated_at:type_name -> google.protobuf.Timestamp
+	5, // 3: comment.CreateRequest.files:type_name -> file.FileUpload
+	1, // 4: comment.CommentService.Create:input_type -> comment.CreateRequest
+	2, // 5: comment.CommentService.Delete:input_type -> comment.DeleteRequest
+	0, // 6: comment.CommentService.Create:output_type -> comment.Comment
+	6, // 7: comment.CommentService.Delete:output_type -> google.protobuf.Empty
 	6, // [6:8] is the sub-list for method output_type
 	4, // [4:6] is the sub-list for method input_type
 	4, // [4:4] is the sub-list for extension type_name
@@ -369,7 +306,7 @@ func file_comment_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_comment_proto_rawDesc), len(file_comment_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
