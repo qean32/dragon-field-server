@@ -10,10 +10,10 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 
+	"dfserver/gen/api/attribute"
 	authpb "dfserver/gen/api/auth"
 	"dfserver/gen/api/card"
 	"dfserver/gen/api/category"
-	"dfserver/gen/api/stat"
 	"dfserver/gen/api/tag"
 	"dfserver/gen/api/user"
 )
@@ -24,20 +24,20 @@ var publicMethods = map[string]struct{}{
 	authpb.AuthService_ChangePassword_FullMethodName: {},
 	authpb.AuthService_ResetPassword_FullMethodName:  {},
 
-	user.UserService_GetUser_FullMethodName:  {},
-	user.UserService_GetUsers_FullMethodName: {},
+	user.UserService_GetList_FullMethodName: {},
+	user.UserService_Get_FullMethodName:     {},
 
-	category.CategoryService_GetCategories_FullMethodName: {},
+	category.CategoryService_GetList_FullMethodName: {},
 
-	tag.TagService_GetTags_FullMethodName: {},
+	tag.TagService_GetList_FullMethodName: {},
 
-	card.CardService_GetCard_FullMethodName:  {},
-	card.CardService_GetCards_FullMethodName: {},
+	card.CardService_Get_FullMethodName:     {},
+	card.CardService_GetList_FullMethodName: {},
 
-	stat.StatService_GetStatKit_FullMethodName:  {},
-	stat.StatService_GetStatKits_FullMethodName: {},
-	stat.StatService_GetStat_FullMethodName:     {},
-	stat.StatService_GetStats_FullMethodName:    {},
+	attribute.AttributeService_GetList_FullMethodName:        {},
+	attribute.AttributeService_Get_FullMethodName:            {},
+	attribute.AttributeService_GetPatternList_FullMethodName: {},
+	attribute.AttributeService_GetPattern_FullMethodName:     {},
 
 	"/grpc.health.v1.Health/Check": {},
 	"/grpc.health.v1.Health/Watch": {},

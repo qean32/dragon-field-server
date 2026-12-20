@@ -25,53 +25,53 @@ func NewUserServer(repo repository.UserRepository) *UserServer {
 	return &UserServer{repo: repo}
 }
 
-func (s *UserServer) UpdateUser(ctx context.Context, req *user.UpdateUserRequest) (*user.PublicUser, error) {
+func (s *UserServer) Update(ctx context.Context, req *user.UpdateRequest) (*user.PublicUser, error) {
 	userID, err := authpkg.UserIdFromContext(ctx)
 	if err != nil {
 		return nil, err
 	}
 
 	if req == nil {
-		req = &user.UpdateUserRequest{}
+		req = &user.UpdateRequest{}
 	}
 
-	if err := validateUpdateUser(req); err != nil {
+	if err := validateUpdate(req); err != nil {
 		return nil, err
 	}
 
 	if req.Name == nil && req.Bio == nil {
-		u, err := s.repo.GetUser(ctx, userID)
+		u, err := s.repo.Get(ctx, userID)
 		if err != nil {
 			return nil, mapUserError(err)
 		}
 		return userToPublicProto(u), nil
 	}
 
-	u, err := s.repo.UpdateUser(ctx, userID, req.Name, req.Bio)
+	u, err := s.repo.Update(ctx, userID, req.Name, req.Bio)
 	if err != nil {
 		return nil, mapUserError(err)
 	}
 	return userToPublicProto(u), nil
 }
 
-func (s *UserServer) GetUser(ctx context.Context, req *user.GetUserRequest) (*user.PublicUser, error) {
+func (s *UserServer) Get(ctx context.Context, req *user.GetRequest) (*user.PublicUser, error) {
 	if req == nil || req.GetId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "id required")
 	}
 
-	u, err := s.repo.GetUser(ctx, int(req.GetId()))
+	u, err := s.repo.Get(ctx, int(req.GetId()))
 	if err != nil {
 		return nil, mapUserError(err)
 	}
 	return userToPublicProto(u), nil
 }
 
-func (s *UserServer) GetUsers(ctx context.Context, req *user.GetUsersRequest) (*user.GetUsersResponse, error) {
+func (s *UserServer) GetList(ctx context.Context, req *user.GetListRequest) (*user.GetListResponse, error) {
 	if req == nil {
-		req = &user.GetUsersRequest{}
+		req = &user.GetListRequest{}
 	}
 
-	rows, total, err := s.repo.GetUsers(ctx, req)
+	rows, total, err := s.repo.GetList(ctx, req)
 	if err != nil {
 		return nil, mapUserError(err)
 	}
@@ -81,13 +81,13 @@ func (s *UserServer) GetUsers(ctx context.Context, req *user.GetUsersRequest) (*
 		out = append(out, userToPublicProto(&rows[i]))
 	}
 
-	return &user.GetUsersResponse{
+	return &user.GetListResponse{
 		Data:  out,
 		Total: int32(total),
 	}, nil
 }
 
-func validateUpdateUser(req *user.UpdateUserRequest) error {
+func validateUpdate(req *user.UpdateRequest) error {
 	if req.Name != nil {
 		name := strings.TrimSpace(*req.Name)
 		if name == "" {

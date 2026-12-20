@@ -15,8 +15,8 @@ import (
 )
 
 type CommentRepository interface {
-	CreateComment(context.Context, *comment.CreateCommentRequest) (*comment.Comment, error)
-	DeleteComment(context.Context, *comment.DeleteCommentRequest) (*emptypb.Empty, error)
+	Create(context.Context, *comment.CreateRequest) (*comment.Comment, error)
+	Delete(context.Context, *comment.DeleteRequest) (*emptypb.Empty, error)
 }
 
 type commentRepository struct {
@@ -30,7 +30,7 @@ func NewCommentRepository(db *gorm.DB, storage FileStorage) CommentRepository {
 
 var _ CommentRepository = (*commentRepository)(nil)
 
-func (r *commentRepository) CreateComment(ctx context.Context, req *comment.CreateCommentRequest) (*comment.Comment, error) {
+func (r *commentRepository) Create(ctx context.Context, req *comment.CreateRequest) (*comment.Comment, error) {
 	if req == nil {
 		return nil, ErrReqNil
 	}
@@ -93,7 +93,7 @@ func (r *commentRepository) CreateComment(ctx context.Context, req *comment.Crea
 	return r.reload(ctx, m.Id)
 }
 
-func (r *commentRepository) DeleteComment(ctx context.Context, req *comment.DeleteCommentRequest) (*emptypb.Empty, error) {
+func (r *commentRepository) Delete(ctx context.Context, req *comment.DeleteRequest) (*emptypb.Empty, error) {
 	if req == nil {
 		return nil, ErrReqNil
 	}

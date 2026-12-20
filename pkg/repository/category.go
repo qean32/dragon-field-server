@@ -8,17 +8,16 @@ import (
 	"gorm.io/gorm"
 
 	category "dfserver/gen/api/category"
-	statkit "dfserver/gen/api/stat"
 	"dfserver/pkg/model"
 )
 
 type CategoryRepository interface {
-	CreateCategory(ctx context.Context, req *category.CreateCategoryRequest) (*category.Category, error)
-	GetCategories(ctx context.Context, req *category.GetCategoriesRequest) (*category.GetCategoriesResponse, error)
-	DeleteCategory(ctx context.Context, req *category.DeleteCategoryRequest) (*emptypb.Empty, error)
+	Create(ctx context.Context, req *category.CreateRequest) (*category.Category, error)
+	GetList(ctx context.Context, req *category.GetListRequest) (*category.GetListResponse, error)
+	Delete(ctx context.Context, req *category.DeleteRequest) (*emptypb.Empty, error)
 
-	CreateSubCategory(ctx context.Context, req *category.CreateSubCategoryRequest) (*category.SubCategory, error)
-	DeleteSubCategory(ctx context.Context, req *category.DeleteSubCategoryRequest) (*emptypb.Empty, error)
+	CreateSub(ctx context.Context, req *category.CreateSubRequest) (*category.SubCategory, error)
+	DeleteSub(ctx context.Context, req *category.DeleteSubRequest) (*emptypb.Empty, error)
 }
 
 type categoryRepository struct {
@@ -31,7 +30,7 @@ func NewCategoryRepository(db *gorm.DB) CategoryRepository {
 
 var _ CategoryRepository = (*categoryRepository)(nil)
 
-func (r *categoryRepository) CreateCategory(ctx context.Context, req *category.CreateCategoryRequest) (*category.Category, error) {
+func (r *categoryRepository) Create(ctx context.Context, req *category.CreateRequest) (*category.Category, error) {
 	if req == nil {
 		return nil, ErrReqNil
 	}
@@ -43,13 +42,6 @@ func (r *categoryRepository) CreateCategory(ctx context.Context, req *category.C
 	}
 
 	m := &model.Category{Name: req.GetName()}
-	if req.StatKitId != nil {
-		id := int(req.GetStatKitId())
-		if id <= 0 {
-			return nil, Invalidf("stat_kit_id: must be positive")
-		}
-		m.StatKitId = &id
-	}
 
 	if err := r.db.WithContext(ctx).Create(m).Error; err != nil {
 		if errors.Is(err, gorm.ErrDuplicatedKey) {
@@ -59,7 +51,7 @@ func (r *categoryRepository) CreateCategory(ctx context.Context, req *category.C
 	}
 
 	if err := r.db.WithContext(ctx).
-		Preload("StatKit.Stats").
+		Preload("AttributePattern.Attributes").
 		Preload("SubCategories").
 		First(m, m.Id).Error; err != nil {
 		return nil, Wrap(err, "reload category")
@@ -68,7 +60,7 @@ func (r *categoryRepository) CreateCategory(ctx context.Context, req *category.C
 	return categoryToProto(m), nil
 }
 
-func (r *categoryRepository) GetCategories(ctx context.Context, req *category.GetCategoriesRequest) (*category.GetCategoriesResponse, error) {
+func (r *categoryRepository) GetList(ctx context.Context, req *category.GetListRequest) (*category.GetListResponse, error) {
 	if req == nil {
 		return nil, ErrReqNil
 	}
@@ -79,7 +71,7 @@ func (r *categoryRepository) GetCategories(ctx context.Context, req *category.Ge
 	var rows []model.Category
 	if err := r.db.WithContext(ctx).
 		Preload("SubCategories").
-		Preload("StatKit.Stats").
+		Preload("AttributePattern.Attributes").
 		Order("id ASC").
 		Find(&rows).Error; err != nil {
 		return nil, Wrap(err, "list categories")
@@ -89,10 +81,10 @@ func (r *categoryRepository) GetCategories(ctx context.Context, req *category.Ge
 	for i := range rows {
 		out = append(out, categoryToProto(&rows[i]))
 	}
-	return &category.GetCategoriesResponse{Data: out}, nil
+	return &category.GetListResponse{Data: out}, nil
 }
 
-func (r *categoryRepository) DeleteCategory(ctx context.Context, req *category.DeleteCategoryRequest) (*emptypb.Empty, error) {
+func (r *categoryRepository) Delete(ctx context.Context, req *category.DeleteRequest) (*emptypb.Empty, error) {
 	if req == nil {
 		return nil, ErrReqNil
 	}
@@ -123,7 +115,7 @@ func (r *categoryRepository) DeleteCategory(ctx context.Context, req *category.D
 	return &emptypb.Empty{}, nil
 }
 
-func (r *categoryRepository) CreateSubCategory(ctx context.Context, req *category.CreateSubCategoryRequest) (*category.SubCategory, error) {
+func (r *categoryRepository) CreateSub(ctx context.Context, req *category.CreateSubRequest) (*category.SubCategory, error) {
 	if req == nil {
 		return nil, ErrReqNil
 	}
@@ -159,7 +151,7 @@ func (r *categoryRepository) CreateSubCategory(ctx context.Context, req *categor
 	return subCategoryToProto(m), nil
 }
 
-func (r *categoryRepository) DeleteSubCategory(ctx context.Context, req *category.DeleteSubCategoryRequest) (*emptypb.Empty, error) {
+func (r *categoryRepository) DeleteSub(ctx context.Context, req *category.DeleteSubRequest) (*emptypb.Empty, error) {
 	if req == nil {
 		return nil, ErrReqNil
 	}
@@ -200,13 +192,13 @@ func categoryToProto(m *model.Category) *category.Category {
 		Name: m.Name,
 	}
 
-	if m.StatKitId != nil {
-		v := int32(*m.StatKitId)
-		out.StatKitId = &v
+	if m.AttributePatternId != nil {
+		v := int32(*m.AttributePatternId)
+		out.AttributePatternId = &v
 	}
 
-	if m.StatKit != nil {
-		out.StatKit = statKitToProto(m.StatKit)
+	if m.AttributePattern != nil {
+		out.AttributePattern = attributePatternToProto(m.AttributePattern)
 	}
 
 	if len(m.SubCategories) > 0 {
@@ -227,27 +219,4 @@ func subCategoryToProto(m *model.SubCategory) *category.SubCategory {
 		Name:       m.Name,
 		CategoryId: int32(m.CategoryId),
 	}
-}
-
-func statKitToProto(m *model.StatKit) *statkit.StatKit {
-	if m == nil {
-		return nil
-	}
-	out := &statkit.StatKit{
-		Id:   int32(m.Id),
-		Name: m.Name,
-	}
-	if len(m.Stats) > 0 {
-		out.Stats = make([]*statkit.Stat, 0, len(m.Stats))
-		for i := range m.Stats {
-			s := &m.Stats[i]
-			out.Stats = append(out.Stats, &statkit.Stat{
-				Id:          int32(s.Id),
-				Name:        s.Name,
-				Description: s.Description,
-				Formula:     s.Formula,
-			})
-		}
-	}
-	return out
 }

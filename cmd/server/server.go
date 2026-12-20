@@ -17,11 +17,11 @@ import (
 
 	"dfserver/cmd/config"
 	"dfserver/cmd/interceptor"
+	"dfserver/gen/api/attribute"
 	"dfserver/gen/api/auth"
 	"dfserver/gen/api/card"
 	"dfserver/gen/api/category"
 	"dfserver/gen/api/comment"
-	"dfserver/gen/api/stat"
 	"dfserver/gen/api/tag"
 	"dfserver/gen/api/user"
 	authpkg "dfserver/pkg/auth"
@@ -32,7 +32,7 @@ import (
 
 type Server struct {
 	grpc            *grpc.Server
-	httpSrv         *http.Server
+	httpSr          *http.Server
 	health          *health.Server
 	db              *gorm.DB
 	addr            string
@@ -63,7 +63,7 @@ func New(cfg config.Config, log *slog.Logger) (*Server, error) {
 		return nil, fmt.Errorf("init jwt: %w", err)
 	}
 
-	healthSrv := health.NewServer()
+	healthSr := health.NewServer()
 
 	s := grpc.NewServer(
 		grpc.ChainUnaryInterceptor(
@@ -90,29 +90,29 @@ func New(cfg config.Config, log *slog.Logger) (*Server, error) {
 	cardRepo := repository.NewCardRepository(db, st)
 	tagRepo := repository.NewTagRepository(db)
 	categoryRepo := repository.NewCategoryRepository(db)
-	statRepo := repository.NewStatRepository(db)
+	attributeRepo := repository.NewAttributeRepository(db)
 	commentRepo := repository.NewCommentRepository(db, st)
 
-	authSrv := service.NewAuthServer(authRepo, userRepo, refreshRepo, jwtMgr)
-	userSrv := service.NewUserServer(userRepo)
-	cardSrv := service.NewCardServer(cardRepo)
-	tagSrv := service.NewTagServer(tagRepo)
-	categorySrv := service.NewCategoryServer(categoryRepo)
-	statSrv := service.NewStatServer(statRepo)
-	commentSrv := service.NewCommentServer(commentRepo)
+	authSr := service.NewAuthServer(authRepo, userRepo, refreshRepo, jwtMgr)
+	userSr := service.NewUserServer(userRepo)
+	cardSr := service.NewCardServer(cardRepo)
+	tagSr := service.NewTagServer(tagRepo)
+	categorySr := service.NewCategoryServer(categoryRepo)
+	attributeSr := service.NewAttributeServer(attributeRepo)
+	commentSr := service.NewCommentServer(commentRepo)
 
-	auth.RegisterAuthServiceServer(s, authSrv)
-	user.RegisterUserServiceServer(s, userSrv)
-	card.RegisterCardServiceServer(s, cardSrv)
-	tag.RegisterTagServiceServer(s, tagSrv)
-	category.RegisterCategoryServiceServer(s, categorySrv)
-	stat.RegisterStatServiceServer(s, statSrv)
-	comment.RegisterCommentServiceServer(s, commentSrv)
-	healthpb.RegisterHealthServer(s, healthSrv)
+	auth.RegisterAuthServiceServer(s, authSr)
+	user.RegisterUserServiceServer(s, userSr)
+	card.RegisterCardServiceServer(s, cardSr)
+	tag.RegisterTagServiceServer(s, tagSr)
+	category.RegisterCategoryServiceServer(s, categorySr)
+	attribute.RegisterAttributeServiceServer(s, attributeSr)
+	comment.RegisterCommentServiceServer(s, commentSr)
+	healthpb.RegisterHealthServer(s, healthSr)
 
-	healthSrv.SetServingStatus("", healthpb.HealthCheckResponse_SERVING)
+	healthSr.SetServingStatus("", healthpb.HealthCheckResponse_SERVING)
 
-	httpSrv := &http.Server{
+	httpSr := &http.Server{
 		Addr:              cfg.HTTPAddr,
 		Handler:           uploadsHandler(cfg.StorageDir),
 		ReadHeaderTimeout: 5 * time.Second,
@@ -123,8 +123,8 @@ func New(cfg config.Config, log *slog.Logger) (*Server, error) {
 
 	return &Server{
 		grpc:            s,
-		httpSrv:         httpSrv,
-		health:          healthSrv,
+		httpSr:          httpSr,
+		health:          healthSr,
 		db:              db,
 		addr:            cfg.Addr,
 		httpAddr:        cfg.HTTPAddr,
@@ -157,7 +157,7 @@ func (s *Server) Start(ctx context.Context) error {
 	}()
 
 	go func() {
-		if err := s.httpSrv.Serve(httpLis); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		if err := s.httpSr.Serve(httpLis); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			errCh <- fmt.Errorf("http serve: %w", err)
 		}
 	}()
@@ -194,9 +194,9 @@ func (s *Server) shutdown() error {
 		s.grpc.Stop()
 	}
 
-	if err := s.httpSrv.Shutdown(shutdownCtx); err != nil {
+	if err := s.httpSr.Shutdown(shutdownCtx); err != nil {
 		s.log.Warn("http shutdown", "err", err)
-		_ = s.httpSrv.Close()
+		_ = s.httpSr.Close()
 	} else {
 		s.log.Info("http server stopped gracefully")
 	}

@@ -21,12 +21,12 @@ func NewCommentServer(repo repository.CommentRepository) *CommentServer {
 	return &CommentServer{repo: repo}
 }
 
-func (s *CommentServer) CreateComment(ctx context.Context, req *comment.CreateCommentRequest) (*comment.Comment, error) {
+func (s *CommentServer) Create(ctx context.Context, req *comment.CreateRequest) (*comment.Comment, error) {
 	if req == nil || req.GetCardId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "card_id required")
 	}
 
-	out, err := s.repo.CreateComment(ctx, req)
+	out, err := s.repo.Create(ctx, req)
 	if err != nil {
 		return nil, commentError(err)
 	}
@@ -36,12 +36,12 @@ func (s *CommentServer) CreateComment(ctx context.Context, req *comment.CreateCo
 	return out, nil
 }
 
-func (s *CommentServer) DeleteComment(ctx context.Context, req *comment.DeleteCommentRequest) (*emptypb.Empty, error) {
+func (s *CommentServer) Delete(ctx context.Context, req *comment.DeleteRequest) (*emptypb.Empty, error) {
 	if req == nil || req.GetId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "id required")
 	}
 
-	out, err := s.repo.DeleteComment(ctx, req)
+	out, err := s.repo.Delete(ctx, req)
 	if err != nil {
 		return nil, commentError(err)
 	}

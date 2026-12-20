@@ -21,12 +21,12 @@ func NewCategoryServer(repo repository.CategoryRepository) *CategoryServer {
 	return &CategoryServer{repo: repo}
 }
 
-func (s *CategoryServer) CreateCategory(ctx context.Context, req *category.CreateCategoryRequest) (*category.Category, error) {
+func (s *CategoryServer) Create(ctx context.Context, req *category.CreateRequest) (*category.Category, error) {
 	if req == nil || req.GetName() == "" {
 		return nil, status.Error(codes.InvalidArgument, "name required")
 	}
 
-	out, err := s.repo.CreateCategory(ctx, req)
+	out, err := s.repo.Create(ctx, req)
 	if err != nil {
 		return nil, mapCategoryError(err)
 	}
@@ -36,12 +36,12 @@ func (s *CategoryServer) CreateCategory(ctx context.Context, req *category.Creat
 	return out, nil
 }
 
-func (s *CategoryServer) GetCategories(ctx context.Context, req *category.GetCategoriesRequest) (*category.GetCategoriesResponse, error) {
+func (s *CategoryServer) GetList(ctx context.Context, req *category.GetListRequest) (*category.GetListResponse, error) {
 	if req == nil {
-		req = &category.GetCategoriesRequest{}
+		req = &category.GetListRequest{}
 	}
 
-	out, err := s.repo.GetCategories(ctx, req)
+	out, err := s.repo.GetList(ctx, req)
 	if err != nil {
 		return nil, mapCategoryError(err)
 	}
@@ -51,12 +51,12 @@ func (s *CategoryServer) GetCategories(ctx context.Context, req *category.GetCat
 	return out, nil
 }
 
-func (s *CategoryServer) DeleteCategory(ctx context.Context, req *category.DeleteCategoryRequest) (*emptypb.Empty, error) {
+func (s *CategoryServer) Delete(ctx context.Context, req *category.DeleteRequest) (*emptypb.Empty, error) {
 	if req == nil || req.GetId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "id required")
 	}
 
-	out, err := s.repo.DeleteCategory(ctx, req)
+	out, err := s.repo.Delete(ctx, req)
 	if err != nil {
 		return nil, mapCategoryError(err)
 	}
@@ -66,7 +66,7 @@ func (s *CategoryServer) DeleteCategory(ctx context.Context, req *category.Delet
 	return out, nil
 }
 
-func (s *CategoryServer) CreateSubCategory(ctx context.Context, req *category.CreateSubCategoryRequest) (*category.SubCategory, error) {
+func (s *CategoryServer) CreateSub(ctx context.Context, req *category.CreateSubRequest) (*category.SubCategory, error) {
 	if req == nil || req.GetName() == "" {
 		return nil, status.Error(codes.InvalidArgument, "name required")
 	}
@@ -74,7 +74,7 @@ func (s *CategoryServer) CreateSubCategory(ctx context.Context, req *category.Cr
 		return nil, status.Error(codes.InvalidArgument, "category_id required")
 	}
 
-	out, err := s.repo.CreateSubCategory(ctx, req)
+	out, err := s.repo.CreateSub(ctx, req)
 	if err != nil {
 		return nil, mapCategoryError(err)
 	}
@@ -84,12 +84,12 @@ func (s *CategoryServer) CreateSubCategory(ctx context.Context, req *category.Cr
 	return out, nil
 }
 
-func (s *CategoryServer) DeleteSubCategory(ctx context.Context, req *category.DeleteSubCategoryRequest) (*emptypb.Empty, error) {
+func (s *CategoryServer) DeleteSub(ctx context.Context, req *category.DeleteSubRequest) (*emptypb.Empty, error) {
 	if req == nil || req.GetId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "id required")
 	}
 
-	out, err := s.repo.DeleteSubCategory(ctx, req)
+	out, err := s.repo.DeleteSub(ctx, req)
 	if err != nil {
 		return nil, mapCategoryError(err)
 	}

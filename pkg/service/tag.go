@@ -21,12 +21,12 @@ func NewTagServer(repo repository.TagRepository) *TagServer {
 	return &TagServer{repo: repo}
 }
 
-func (s *TagServer) CreateTag(ctx context.Context, req *tag.CreateTagRequest) (*tag.Tag, error) {
+func (s *TagServer) Create(ctx context.Context, req *tag.CreateRequest) (*tag.Tag, error) {
 	if req == nil || req.GetName() == "" {
 		return nil, status.Error(codes.InvalidArgument, "name required")
 	}
 
-	out, err := s.repo.CreateTag(ctx, req)
+	out, err := s.repo.Create(ctx, req)
 	if err != nil {
 		return nil, mapTagError(err)
 	}
@@ -36,12 +36,12 @@ func (s *TagServer) CreateTag(ctx context.Context, req *tag.CreateTagRequest) (*
 	return out, nil
 }
 
-func (s *TagServer) GetTags(ctx context.Context, req *tag.GetTagsRequest) (*tag.GetTagsResponse, error) {
+func (s *TagServer) GetList(ctx context.Context, req *tag.GetListRequest) (*tag.GetListResponse, error) {
 	if req == nil {
-		req = &tag.GetTagsRequest{}
+		req = &tag.GetListRequest{}
 	}
 
-	out, err := s.repo.GetTags(ctx, req)
+	out, err := s.repo.GetList(ctx, req)
 	if err != nil {
 		return nil, mapTagError(err)
 	}
@@ -51,12 +51,12 @@ func (s *TagServer) GetTags(ctx context.Context, req *tag.GetTagsRequest) (*tag.
 	return out, nil
 }
 
-func (s *TagServer) DeleteTag(ctx context.Context, req *tag.DeleteTagRequest) (*emptypb.Empty, error) {
+func (s *TagServer) Delete(ctx context.Context, req *tag.DeleteRequest) (*emptypb.Empty, error) {
 	if req == nil || req.GetId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "id required")
 	}
 
-	out, err := s.repo.DeleteTag(ctx, req)
+	out, err := s.repo.Delete(ctx, req)
 	if err != nil {
 		return nil, mapTagError(err)
 	}

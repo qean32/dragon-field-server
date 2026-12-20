@@ -56,7 +56,7 @@ func (s *AuthServer) Registration(ctx context.Context, req *auth.RegistrationReq
 		return nil, status.Error(codes.Internal, "hash password")
 	}
 
-	u, err := s.userRepo.CreateUser(ctx, req.GetName(), req.GetEmail(), string(hash))
+	u, err := s.userRepo.Create(ctx, req.GetName(), req.GetEmail(), string(hash))
 	if err != nil {
 		return nil, mapAuthError(err)
 	}
@@ -69,7 +69,7 @@ func (s *AuthServer) Auth(ctx context.Context, req *auth.AuthRequest) (*auth.Aut
 		return nil, status.Error(codes.InvalidArgument, "email and password required")
 	}
 
-	u, err := s.userRepo.GetUserByEmail(ctx, strings.TrimSpace(req.GetEmail()))
+	u, err := s.userRepo.GetByEmail(ctx, strings.TrimSpace(req.GetEmail()))
 	if err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
 			// Не раскрываем, что именно неверно — email или пароль.
@@ -109,7 +109,7 @@ func (s *AuthServer) Refresh(ctx context.Context, req *auth.RefreshRequest) (*au
 		return nil, status.Error(codes.Unauthenticated, "refresh token expired")
 	}
 
-	u, err := s.userRepo.GetUser(ctx, stored.UserId)
+	u, err := s.userRepo.Get(ctx, stored.UserId)
 	if err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
 			return nil, status.Error(codes.Unauthenticated, "user not found")
@@ -163,7 +163,7 @@ func (s *AuthServer) ResetPassword(ctx context.Context, req *auth.ResetPasswordR
 	}
 
 	// Намеренно не раскрываем, существует ли email.
-	if _, err := s.userRepo.GetUserByEmail(ctx, strings.TrimSpace(req.GetEmail())); err != nil &&
+	if _, err := s.userRepo.GetByEmail(ctx, strings.TrimSpace(req.GetEmail())); err != nil &&
 		!errors.Is(err, repository.ErrNotFound) {
 		return nil, mapAuthError(err)
 	}
@@ -183,7 +183,7 @@ func (s *AuthServer) ChangePassword(ctx context.Context, req *auth.ChangePasswor
 		return nil, err
 	}
 
-	u, err := s.userRepo.GetUser(ctx, userID)
+	u, err := s.userRepo.Get(ctx, userID)
 	if err != nil {
 		return nil, mapAuthError(err)
 	}

@@ -12,9 +12,9 @@ import (
 )
 
 type TagRepository interface {
-	CreateTag(context.Context, *tag.CreateTagRequest) (*tag.Tag, error)
-	GetTags(context.Context, *tag.GetTagsRequest) (*tag.GetTagsResponse, error)
-	DeleteTag(context.Context, *tag.DeleteTagRequest) (*emptypb.Empty, error)
+	Create(context.Context, *tag.CreateRequest) (*tag.Tag, error)
+	GetList(context.Context, *tag.GetListRequest) (*tag.GetListResponse, error)
+	Delete(context.Context, *tag.DeleteRequest) (*emptypb.Empty, error)
 }
 
 type tagRepository struct {
@@ -27,7 +27,7 @@ func NewTagRepository(db *gorm.DB) TagRepository {
 
 var _ TagRepository = (*tagRepository)(nil)
 
-func (r *tagRepository) CreateTag(ctx context.Context, req *tag.CreateTagRequest) (*tag.Tag, error) {
+func (r *tagRepository) Create(ctx context.Context, req *tag.CreateRequest) (*tag.Tag, error) {
 	if req == nil {
 		return nil, ErrReqNil
 	}
@@ -49,7 +49,7 @@ func (r *tagRepository) CreateTag(ctx context.Context, req *tag.CreateTagRequest
 	return tagToProto(m), nil
 }
 
-func (r *tagRepository) GetTags(ctx context.Context, req *tag.GetTagsRequest) (*tag.GetTagsResponse, error) {
+func (r *tagRepository) GetList(ctx context.Context, req *tag.GetListRequest) (*tag.GetListResponse, error) {
 	if req == nil {
 		return nil, ErrReqNil
 	}
@@ -72,10 +72,10 @@ func (r *tagRepository) GetTags(ctx context.Context, req *tag.GetTagsRequest) (*
 		out = append(out, tagToProto(&rows[i]))
 	}
 
-	return &tag.GetTagsResponse{Data: out}, nil
+	return &tag.GetListResponse{Data: out}, nil
 }
 
-func (r *tagRepository) DeleteTag(ctx context.Context, req *tag.DeleteTagRequest) (*emptypb.Empty, error) {
+func (r *tagRepository) Delete(ctx context.Context, req *tag.DeleteRequest) (*emptypb.Empty, error) {
 	if req == nil {
 		return nil, ErrReqNil
 	}

@@ -22,11 +22,11 @@ type FileStorage interface {
 }
 
 type CardRepository interface {
-	CreateCard(context.Context, *card.CreateCardRequest) (*card.Card, error)
-	GetCard(context.Context, *card.GetCardRequest) (*card.Card, error)
-	GetCards(context.Context, *card.GetCardsRequest) (*card.GetCardsResponse, error)
-	UpdateCard(context.Context, *card.UpdateCardRequest) (*card.Card, error)
-	DeleteCard(context.Context, *card.DeleteCardRequest) (*emptypb.Empty, error)
+	Create(context.Context, *card.CreateRequest) (*card.Card, error)
+	Get(context.Context, *card.GetRequest) (*card.Card, error)
+	GetList(context.Context, *card.GetListRequest) (*card.GetListResponse, error)
+	Update(context.Context, *card.UpdateRequest) (*card.Card, error)
+	Delete(context.Context, *card.DeleteRequest) (*emptypb.Empty, error)
 }
 
 type cardRepository struct {
@@ -66,7 +66,7 @@ const (
 	maxRelatedDepth = 1
 )
 
-func (r *cardRepository) CreateCard(ctx context.Context, req *card.CreateCardRequest) (*card.Card, error) {
+func (r *cardRepository) Create(ctx context.Context, req *card.CreateRequest) (*card.Card, error) {
 	if req == nil {
 		return nil, ErrReqNil
 	}
@@ -138,7 +138,7 @@ func (r *cardRepository) CreateCard(ctx context.Context, req *card.CreateCardReq
 	return r.reload(ctx, m.Id)
 }
 
-func (r *cardRepository) GetCard(ctx context.Context, req *card.GetCardRequest) (*card.Card, error) {
+func (r *cardRepository) Get(ctx context.Context, req *card.GetRequest) (*card.Card, error) {
 	if req == nil {
 		return nil, ErrReqNil
 	}
@@ -159,7 +159,7 @@ func (r *cardRepository) GetCard(ctx context.Context, req *card.GetCardRequest) 
 	return cardToProto(&m)
 }
 
-func (r *cardRepository) GetCards(ctx context.Context, req *card.GetCardsRequest) (*card.GetCardsResponse, error) {
+func (r *cardRepository) GetList(ctx context.Context, req *card.GetListRequest) (*card.GetListResponse, error) {
 	if req == nil {
 		return nil, ErrReqNil
 	}
@@ -234,13 +234,13 @@ func (r *cardRepository) GetCards(ctx context.Context, req *card.GetCardsRequest
 		out = append(out, c)
 	}
 
-	return &card.GetCardsResponse{
+	return &card.GetListResponse{
 		Data:  out,
 		Total: int32(total),
 	}, nil
 }
 
-func (r *cardRepository) UpdateCard(ctx context.Context, req *card.UpdateCardRequest) (_ *card.Card, retErr error) {
+func (r *cardRepository) Update(ctx context.Context, req *card.UpdateRequest) (_ *card.Card, retErr error) {
 	if req == nil {
 		return nil, ErrReqNil
 	}
@@ -391,7 +391,7 @@ func (r *cardRepository) UpdateCard(ctx context.Context, req *card.UpdateCardReq
 
 func (r *cardRepository) prepareGallery(
 	ctx context.Context,
-	req *card.UpdateCardRequest,
+	req *card.UpdateRequest,
 	current []string,
 	uploaded *[]string,
 ) (update bool, final []string, err error) {
@@ -425,7 +425,7 @@ func (r *cardRepository) prepareGallery(
 	return true, final, nil
 }
 
-func (r *cardRepository) DeleteCard(ctx context.Context, req *card.DeleteCardRequest) (*emptypb.Empty, error) {
+func (r *cardRepository) Delete(ctx context.Context, req *card.DeleteRequest) (*emptypb.Empty, error) {
 	if req == nil {
 		return nil, ErrReqNil
 	}
@@ -469,8 +469,8 @@ func (r *cardRepository) DeleteCard(ctx context.Context, req *card.DeleteCardReq
 func (r *cardRepository) preload(q *gorm.DB) *gorm.DB {
 	return q.
 		Preload("Category").
-		Preload("Category.StatKit").
-		Preload("Category.StatKit.Stats").
+		Preload("Category.AttributePattern").
+		Preload("Category.AttributePattern.Attributes").
 		Preload("SubCategory").
 		Preload("Author").
 		Preload("Tags").

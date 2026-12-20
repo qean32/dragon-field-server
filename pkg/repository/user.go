@@ -12,12 +12,12 @@ import (
 )
 
 type UserRepository interface {
-	GetUser(ctx context.Context, id int) (*model.User, error)
-	CreateUser(ctx context.Context, name, email, passwordHash string) (*model.User, error)
-	GetUsers(ctx context.Context, req *user.GetUsersRequest) ([]model.User, int64, error)
-	UpdateUser(ctx context.Context, id int, name, bio *string) (*model.User, error)
-	GetUserByEmail(ctx context.Context, email string) (*model.User, error)
-	GetPublicUser(ctx context.Context, id int) (*user.PublicUser, error)
+	Get(ctx context.Context, id int) (*model.User, error)
+	Create(ctx context.Context, name, email, passwordHash string) (*model.User, error)
+	GetList(ctx context.Context, req *user.GetListRequest) ([]model.User, int64, error)
+	Update(ctx context.Context, id int, name, bio *string) (*model.User, error)
+	GetByEmail(ctx context.Context, email string) (*model.User, error)
+	GetPublic(ctx context.Context, id int) (*user.PublicUser, error)
 }
 
 type userRepository struct {
@@ -30,7 +30,7 @@ func NewUserRepository(db *gorm.DB) UserRepository {
 
 var _ UserRepository = (*userRepository)(nil)
 
-func (r *userRepository) GetUserByEmail(ctx context.Context, email string) (*model.User, error) {
+func (r *userRepository) GetByEmail(ctx context.Context, email string) (*model.User, error) {
 	if email == "" {
 		return nil, Requiredf("email")
 	}
@@ -49,7 +49,7 @@ func (r *userRepository) GetUserByEmail(ctx context.Context, email string) (*mod
 	return &m, nil
 }
 
-func (r *userRepository) CreateUser(ctx context.Context, name, email, passwordHash string) (*model.User, error) {
+func (r *userRepository) Create(ctx context.Context, name, email, passwordHash string) (*model.User, error) {
 	if name == "" {
 		return nil, Requiredf("name")
 	}
@@ -77,7 +77,7 @@ func (r *userRepository) CreateUser(ctx context.Context, name, email, passwordHa
 	return m, nil
 }
 
-func (r *userRepository) GetUser(ctx context.Context, id int) (*model.User, error) {
+func (r *userRepository) Get(ctx context.Context, id int) (*model.User, error) {
 	if id <= 0 {
 		return nil, Requiredf("id")
 	}
@@ -96,7 +96,7 @@ func (r *userRepository) GetUser(ctx context.Context, id int) (*model.User, erro
 	return &m, nil
 }
 
-func (r *userRepository) GetPublicUser(ctx context.Context, id int) (*user.PublicUser, error) {
+func (r *userRepository) GetPublic(ctx context.Context, id int) (*user.PublicUser, error) {
 	if id <= 0 {
 		return nil, Requiredf("id")
 	}
@@ -119,7 +119,7 @@ func (r *userRepository) GetPublicUser(ctx context.Context, id int) (*user.Publi
 	}, nil
 }
 
-func (r *userRepository) GetUsers(ctx context.Context, req *user.GetUsersRequest) ([]model.User, int64, error) {
+func (r *userRepository) GetList(ctx context.Context, req *user.GetListRequest) ([]model.User, int64, error) {
 	if req == nil {
 		return nil, 0, ErrReqNil
 	}
@@ -167,7 +167,7 @@ func (r *userRepository) GetUsers(ctx context.Context, req *user.GetUsersRequest
 	return rows, total, nil
 }
 
-func (r *userRepository) UpdateUser(ctx context.Context, id int, name, bio *string) (*model.User, error) {
+func (r *userRepository) Update(ctx context.Context, id int, name, bio *string) (*model.User, error) {
 	if id <= 0 {
 		return nil, Requiredf("id")
 	}
@@ -201,22 +201,6 @@ func (r *userRepository) UpdateUser(ctx context.Context, id int, name, bio *stri
 		return nil, Wrap(err, "reload user %d", id)
 	}
 	return &m, nil
-}
-
-func userToProto(m *model.User) *user.User {
-	if m == nil {
-		return nil
-	}
-	out := &user.User{
-		Id:    int32(m.Id),
-		Name:  m.Name,
-		Email: m.Email,
-		Bio:   m.Bio,
-	}
-	if m.Role != "" {
-		out.Role = m.Role
-	}
-	return out
 }
 
 func userToPublicProto(m *model.User) *user.PublicUser {

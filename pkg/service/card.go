@@ -21,12 +21,12 @@ func NewCardServer(repo repository.CardRepository) *CardServer {
 	return &CardServer{repo: repo}
 }
 
-func (s *CardServer) CreateCard(ctx context.Context, req *card.CreateCardRequest) (*card.Card, error) {
+func (s *CardServer) Create(ctx context.Context, req *card.CreateRequest) (*card.Card, error) {
 	if req == nil {
 		return nil, status.Error(codes.InvalidArgument, "request is nil")
 	}
 
-	out, err := s.repo.CreateCard(ctx, req)
+	out, err := s.repo.Create(ctx, req)
 	if err != nil {
 		return nil, cardError(err)
 	}
@@ -36,12 +36,12 @@ func (s *CardServer) CreateCard(ctx context.Context, req *card.CreateCardRequest
 	return out, nil
 }
 
-func (s *CardServer) GetCard(ctx context.Context, req *card.GetCardRequest) (*card.Card, error) {
+func (s *CardServer) Get(ctx context.Context, req *card.GetRequest) (*card.Card, error) {
 	if req == nil || req.GetId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "id required")
 	}
 
-	out, err := s.repo.GetCard(ctx, req)
+	out, err := s.repo.Get(ctx, req)
 	if err != nil {
 		return nil, cardError(err)
 	}
@@ -51,12 +51,12 @@ func (s *CardServer) GetCard(ctx context.Context, req *card.GetCardRequest) (*ca
 	return out, nil
 }
 
-func (s *CardServer) GetCards(ctx context.Context, req *card.GetCardsRequest) (*card.GetCardsResponse, error) {
+func (s *CardServer) GetList(ctx context.Context, req *card.GetListRequest) (*card.GetListResponse, error) {
 	if req == nil {
-		req = &card.GetCardsRequest{}
+		req = &card.GetListRequest{}
 	}
 
-	out, err := s.repo.GetCards(ctx, req)
+	out, err := s.repo.GetList(ctx, req)
 	if err != nil {
 		return nil, cardError(err)
 	}
@@ -66,12 +66,12 @@ func (s *CardServer) GetCards(ctx context.Context, req *card.GetCardsRequest) (*
 	return out, nil
 }
 
-func (s *CardServer) UpdateCard(ctx context.Context, req *card.UpdateCardRequest) (*card.Card, error) {
+func (s *CardServer) Update(ctx context.Context, req *card.UpdateRequest) (*card.Card, error) {
 	if req == nil || req.GetId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "id required")
 	}
 
-	out, err := s.repo.UpdateCard(ctx, req)
+	out, err := s.repo.Update(ctx, req)
 	if err != nil {
 		return nil, cardError(err)
 	}
@@ -81,12 +81,12 @@ func (s *CardServer) UpdateCard(ctx context.Context, req *card.UpdateCardRequest
 	return out, nil
 }
 
-func (s *CardServer) DeleteCard(ctx context.Context, req *card.DeleteCardRequest) (*emptypb.Empty, error) {
+func (s *CardServer) Delete(ctx context.Context, req *card.DeleteRequest) (*emptypb.Empty, error) {
 	if req == nil || req.GetId() <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "id required")
 	}
 
-	out, err := s.repo.DeleteCard(ctx, req)
+	out, err := s.repo.Delete(ctx, req)
 	if err != nil {
 		return nil, cardError(err)
 	}
