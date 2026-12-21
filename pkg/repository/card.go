@@ -130,6 +130,18 @@ func (r *cardRepository) Create(ctx context.Context, req *card.CreateRequest) (*
 		}
 	}
 
+	complitedIDs := dedupInt32(req.GetComplitedAttributePatternIds())
+	if len(complitedIDs) > 0 {
+		if err := r.db.WithContext(ctx).Find(&m.ComplitedAttributePatterns, complitedIDs).Error; err != nil {
+			r.cleanupFiles(ctx, label, gallery)
+			return nil, Wrap(err, "load complited attribute patterns")
+		}
+		if len(m.ComplitedAttributePatterns) != len(complitedIDs) {
+			r.cleanupFiles(ctx, label, gallery)
+			return nil, ErrComplitedPatternsNotFound
+		}
+	}
+
 	if err := r.db.WithContext(ctx).Create(m).Error; err != nil {
 		r.cleanupFiles(ctx, label, gallery)
 		return nil, Wrap(err, "create card")
@@ -360,6 +372,20 @@ func (r *cardRepository) Update(ctx context.Context, req *card.UpdateRequest) (_
 				return Wrap(err, "replace related")
 			}
 		}
+
+		if ids := dedupInt32(req.GetComplitedAttributePatternIds()); len(ids) > 0 {
+			var patterns []model.ComplitedAttributePattern
+			if err := tx.Find(&patterns, ids).Error; err != nil {
+				return Wrap(err, "load complited attribute patterns")
+			}
+			if len(patterns) != len(ids) {
+				return ErrComplitedPatternsNotFound
+			}
+			if err := tx.Model(&model.Card{IdType: model.IdType{Id: int(req.GetId())}}).
+				Association("ComplitedAttributePatterns").Replace(patterns); err != nil {
+				return Wrap(err, "replace complited attribute patterns")
+			}
+		}
 		return nil
 	})
 	if err != nil {
@@ -474,7 +500,10 @@ func (r *cardRepository) preload(q *gorm.DB) *gorm.DB {
 		Preload("SubCategory").
 		Preload("Author").
 		Preload("Tags").
-		Preload("Related")
+		Preload("Related").
+		Preload("ComplitedAttributePatterns").
+		Preload("ComplitedAttributePatterns.AttributePattern").
+		Preload("ComplitedAttributePatterns.AttributePattern.Attributes")
 }
 
 func (r *cardRepository) reload(ctx context.Context, id int) (*card.Card, error) {
@@ -604,6 +633,13 @@ func cardToProtoDepth(m *model.Card, depth int) (*card.Card, error) {
 	}
 	for i := range m.Tags {
 		out.Tags = append(out.Tags, tagToProto(&m.Tags[i]))
+	}
+
+	for i := range m.ComplitedAttributePatterns {
+		out.ComplitedAttributePatterns = append(
+			out.ComplitedAttributePatterns,
+			complitedToProto(&m.ComplitedAttributePatterns[i]),
+		)
 	}
 
 	if depth < maxRelatedDepth {

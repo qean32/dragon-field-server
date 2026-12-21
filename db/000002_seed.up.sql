@@ -1,5 +1,5 @@
--- stats
-INSERT INTO public.stats (id, name, description, formula) VALUES
+-- attributes
+INSERT INTO public.attributes (id, name, description, formula) VALUES
     (1,  'Сила',              'Физическая мощь персонажа',                  'str_base + level * 1'),
     (2,  'Ловкость',          'Координация и скорость реакции',             'dex_base + level * 1'),
     (3,  'Телосложение',      'Выносливость и здоровье',                    'con_base + level * 1'),
@@ -39,8 +39,8 @@ INSERT INTO public.stats (id, name, description, formula) VALUES
     (30, 'Скорость обучения',       'Множитель получаемого опыта',          '1 + int_mod * 0.05')
 ON CONFLICT (id) DO NOTHING;
 
--- stat_kits
-INSERT INTO public.stat_kits (id, name) VALUES
+-- attribute_patterns
+INSERT INTO public.attribute_patterns (id, name) VALUES
     (1, 'Базовый набор характеристик'),
     (2, 'Боевые показатели'),
     (3, 'Ресурсы'),
@@ -50,8 +50,8 @@ INSERT INTO public.stat_kits (id, name) VALUES
     (7, 'Экономика')
 ON CONFLICT (id) DO NOTHING;
 
--- statkit_stats
-INSERT INTO public.statkit_stats (stat_kit_id, stat_id) VALUES
+-- attributepattern_attributes
+INSERT INTO public.attributepattern_attributes (attribute_pattern_id, attribute_id) VALUES
     -- 1: Базовый набор характеристик
     (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6),
 
@@ -72,10 +72,10 @@ INSERT INTO public.statkit_stats (stat_kit_id, stat_id) VALUES
 
     -- 7: Экономика
     (7, 29), (7, 30)
-ON CONFLICT (stat_kit_id, stat_id) DO NOTHING;
+ON CONFLICT (attribute_pattern_id, attribute_id) DO NOTHING;
 
--- categories (stat_kit_id проставлен по смыслу; поправь под свои категории)
-INSERT INTO public.categories (id, name, stat_kit_id) VALUES
+-- categories (attribute_pattern_id проставлен по смыслу; поправь под свои категории)
+INSERT INTO public.categories (id, name, attribute_pattern_id) VALUES
     (1, 'Персонаж', 1),
     (2, 'Вид',      1),
     (3, 'Предмет',  7),
@@ -160,8 +160,8 @@ INSERT INTO public.tags (id, name) VALUES
     (28, 'лор')
 ON CONFLICT (id) DO NOTHING;
 
-SELECT setval(pg_get_serial_sequence('public.categories',     'id'), (SELECT MAX(id) FROM public.categories),     true);
-SELECT setval(pg_get_serial_sequence('public.sub_categories', 'id'), (SELECT MAX(id) FROM public.sub_categories), true);
-SELECT setval(pg_get_serial_sequence('public.tags',           'id'), (SELECT MAX(id) FROM public.tags),           true);
-SELECT setval(pg_get_serial_sequence('public.stats',          'id'), (SELECT MAX(id) FROM public.stats),          true);
-SELECT setval(pg_get_serial_sequence('public.stat_kits',      'id'), (SELECT MAX(id) FROM public.stat_kits),      true);
+SELECT setval(pg_get_serial_sequence('public.categories',             'id'), (SELECT MAX(id) FROM public.categories),             true);
+SELECT setval(pg_get_serial_sequence('public.sub_categories',         'id'), (SELECT MAX(id) FROM public.sub_categories),         true);
+SELECT setval(pg_get_serial_sequence('public.tags',                   'id'), (SELECT MAX(id) FROM public.tags),                   true);
+SELECT setval(pg_get_serial_sequence('public.attributes',             'id'), (SELECT MAX(id) FROM public.attributes),             true);
+SELECT setval(pg_get_serial_sequence('public.attribute_patterns',     'id'), (SELECT MAX(id) FROM public.attribute_patterns),     true);

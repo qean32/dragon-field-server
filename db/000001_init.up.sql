@@ -14,38 +14,38 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email       ON users (email);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_reset_token ON users (reset_token) WHERE reset_token IS NOT NULL;
 CREATE INDEX        IF NOT EXISTS idx_users_role        ON users (role);
 
--- stats
-CREATE TABLE IF NOT EXISTS stats (
+-- attributes
+CREATE TABLE IF NOT EXISTS attributes (
     id          SERIAL PRIMARY KEY,
     name        VARCHAR(255) NOT NULL,
     description TEXT         NOT NULL DEFAULT '',
     formula     TEXT         NOT NULL DEFAULT ''
 );
-CREATE UNIQUE INDEX IF NOT EXISTS idx_stats_name ON stats (name);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_attributes_name ON attributes (name);
 
--- stat_kits
-CREATE TABLE IF NOT EXISTS stat_kits (
+-- attribute_patterns
+CREATE TABLE IF NOT EXISTS attribute_patterns (
     id   SERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL
 );
-CREATE UNIQUE INDEX IF NOT EXISTS idx_stat_kits_name ON stat_kits (name);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_attribute_patterns_name ON attribute_patterns (name);
 
--- statkit_stats
-CREATE TABLE IF NOT EXISTS statkit_stats (
-    stat_kit_id INTEGER NOT NULL REFERENCES stat_kits (id) ON DELETE CASCADE,
-    stat_id     INTEGER NOT NULL REFERENCES stats      (id) ON DELETE CASCADE,
-    PRIMARY KEY (stat_kit_id, stat_id)
+-- attributepattern_attributes
+CREATE TABLE IF NOT EXISTS attributepattern_attributes (
+    attribute_pattern_id INTEGER NOT NULL REFERENCES attribute_patterns (id) ON DELETE CASCADE,
+    attribute_id         INTEGER NOT NULL REFERENCES attributes         (id) ON DELETE CASCADE,
+    PRIMARY KEY (attribute_pattern_id, attribute_id)
 );
-CREATE INDEX IF NOT EXISTS idx_statkit_stats_stat_id ON statkit_stats (stat_id);
+CREATE INDEX IF NOT EXISTS idx_attributepattern_attributes_attribute_id ON attributepattern_attributes (attribute_id);
 
 -- categories
 CREATE TABLE IF NOT EXISTS categories (
-    id          SERIAL PRIMARY KEY,
-    name        VARCHAR(255) NOT NULL,
-    stat_kit_id INTEGER               REFERENCES stat_kits (id) ON DELETE SET NULL ON UPDATE CASCADE
+    id                 SERIAL PRIMARY KEY,
+    name               VARCHAR(255) NOT NULL,
+    attribute_pattern_id INTEGER               REFERENCES attribute_patterns (id) ON DELETE SET NULL ON UPDATE CASCADE
 );
-CREATE UNIQUE INDEX IF NOT EXISTS idx_categories_name        ON categories (name);
-CREATE INDEX        IF NOT EXISTS idx_categories_stat_kit_id ON categories (stat_kit_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_categories_name               ON categories (name);
+CREATE INDEX        IF NOT EXISTS idx_categories_attribute_pattern_id ON categories (attribute_pattern_id);
 
 -- sub_categories
 CREATE TABLE IF NOT EXISTS sub_categories (
@@ -62,6 +62,16 @@ CREATE TABLE IF NOT EXISTS tags (
     name VARCHAR(100) NOT NULL
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_tags_name ON tags (name);
+
+-- complited_attribute_patterns
+CREATE TABLE IF NOT EXISTS complited_attribute_patterns (
+    id                   SERIAL PRIMARY KEY,
+    attribute_pattern_id INTEGER     NOT NULL REFERENCES attribute_patterns (id) ON DELETE CASCADE ON UPDATE CASCADE,
+    attributes           TEXT        NOT NULL DEFAULT '',
+    created_at           TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at           TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_complited_attribute_patterns_attribute_pattern_id ON complited_attribute_patterns (attribute_pattern_id);
 
 -- cards
 CREATE TABLE IF NOT EXISTS cards (
@@ -99,6 +109,15 @@ CREATE TABLE IF NOT EXISTS card_related (
     CONSTRAINT chk_card_related_not_self CHECK (card_id <> related_id)
 );
 CREATE INDEX IF NOT EXISTS idx_card_related_related_id ON card_related (related_id);
+
+-- card_complited_attribute_patterns
+CREATE TABLE IF NOT EXISTS card_complited_attribute_patterns (
+    card_id                        INTEGER NOT NULL REFERENCES cards                         (id) ON DELETE CASCADE,
+    complited_attribute_pattern_id INTEGER NOT NULL REFERENCES complited_attribute_patterns (id) ON DELETE CASCADE,
+    PRIMARY KEY (card_id, complited_attribute_pattern_id)
+);
+CREATE INDEX IF NOT EXISTS idx_card_complited_attribute_patterns_complited_id
+    ON card_complited_attribute_patterns (complited_attribute_pattern_id);
 
 -- comments
 CREATE TABLE IF NOT EXISTS comments (

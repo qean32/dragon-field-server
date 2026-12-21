@@ -7,14 +7,15 @@ import (
 
 var (
 	// Общие
-	ErrReqNil            = errors.New("request is nil")
-	ErrNotFound          = errors.New("not found")
-	ErrAlreadyExists     = errors.New("already exists")
-	ErrForbidden         = errors.New("forbidden")
-	ErrUnauthorized      = errors.New("unauthorized")
-	ErrInvalidPagination = errors.New("invalid pagination")
-	ErrRequired          = errors.New("required")
-	ErrInvalid           = errors.New("invalid")
+	ErrReqNil                    = errors.New("request is nil")
+	ErrNotFound                  = errors.New("not found")
+	ErrAlreadyExists             = errors.New("already exists")
+	ErrForbidden                 = errors.New("forbidden")
+	ErrUnauthorized              = errors.New("unauthorized")
+	ErrInvalidPagination         = errors.New("invalid pagination")
+	ErrRequired                  = errors.New("required")
+	ErrInvalid                   = errors.New("invalid")
+	ErrComplitedPatternsNotFound = errors.New("complited attribute patterns not found")
 
 	// Card
 	ErrNoAttr                   = errors.New("attributes are required")

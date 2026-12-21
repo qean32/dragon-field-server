@@ -22,6 +22,7 @@ import (
 	"dfserver/gen/api/card"
 	"dfserver/gen/api/category"
 	"dfserver/gen/api/comment"
+	"dfserver/gen/api/complited"
 	"dfserver/gen/api/tag"
 	"dfserver/gen/api/user"
 	authpkg "dfserver/pkg/auth"
@@ -92,6 +93,7 @@ func New(cfg config.Config, log *slog.Logger) (*Server, error) {
 	categoryRepo := repository.NewCategoryRepository(db)
 	attributeRepo := repository.NewAttributeRepository(db)
 	commentRepo := repository.NewCommentRepository(db, st)
+	complitedRepo := repository.NewComplitedRepository(db)
 
 	authSr := service.NewAuthServer(authRepo, userRepo, refreshRepo, jwtMgr)
 	userSr := service.NewUserServer(userRepo)
@@ -100,6 +102,7 @@ func New(cfg config.Config, log *slog.Logger) (*Server, error) {
 	categorySr := service.NewCategoryServer(categoryRepo)
 	attributeSr := service.NewAttributeServer(attributeRepo)
 	commentSr := service.NewCommentServer(commentRepo)
+	complitedSr := service.NewComplitedServer(complitedRepo)
 
 	auth.RegisterAuthServiceServer(s, authSr)
 	user.RegisterUserServiceServer(s, userSr)
@@ -108,6 +111,7 @@ func New(cfg config.Config, log *slog.Logger) (*Server, error) {
 	category.RegisterCategoryServiceServer(s, categorySr)
 	attribute.RegisterAttributeServiceServer(s, attributeSr)
 	comment.RegisterCommentServiceServer(s, commentSr)
+	complited.RegisterComplitedServiceServer(s, complitedSr)
 	healthpb.RegisterHealthServer(s, healthSr)
 
 	healthSr.SetServingStatus("", healthpb.HealthCheckResponse_SERVING)

@@ -9,6 +9,7 @@ package card
 import (
 	category "dfserver/gen/api/category"
 	comment "dfserver/gen/api/comment"
+	complited "dfserver/gen/api/complited"
 	file "dfserver/gen/api/file"
 	tag "dfserver/gen/api/tag"
 	user "dfserver/gen/api/user"
@@ -29,27 +30,28 @@ const (
 )
 
 type Card struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            int32                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	CategoryId    int32                  `protobuf:"varint,2,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
-	SubCategoryId int32                  `protobuf:"varint,3,opt,name=sub_category_id,json=subCategoryId,proto3" json:"sub_category_id,omitempty"`
-	AuthorId      int32                  `protobuf:"varint,4,opt,name=author_id,json=authorId,proto3" json:"author_id,omitempty"`
-	Category      *category.Category     `protobuf:"bytes,6,opt,name=category,proto3" json:"category,omitempty"`
-	SubCategory   *category.SubCategory  `protobuf:"bytes,7,opt,name=sub_category,json=subCategory,proto3" json:"sub_category,omitempty"`
-	Author        *user.PublicUser       `protobuf:"bytes,8,opt,name=author,proto3" json:"author,omitempty"`
-	Name          string                 `protobuf:"bytes,10,opt,name=name,proto3" json:"name,omitempty"`
-	Subtitle      string                 `protobuf:"bytes,11,opt,name=subtitle,proto3" json:"subtitle,omitempty"`
-	Description   string                 `protobuf:"bytes,12,opt,name=description,proto3" json:"description,omitempty"`
-	Label         string                 `protobuf:"bytes,13,opt,name=label,proto3" json:"label,omitempty"`
-	Gallery       []string               `protobuf:"bytes,14,rep,name=gallery,proto3" json:"gallery,omitempty"`
-	Tags          []*tag.Tag             `protobuf:"bytes,15,rep,name=tags,proto3" json:"tags,omitempty"`
-	Related       []*Card                `protobuf:"bytes,16,rep,name=related,proto3" json:"related,omitempty"`
-	Comments      []*comment.Comment     `protobuf:"bytes,17,rep,name=comments,proto3" json:"comments,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,18,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,19,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	Attributes    string                 `protobuf:"bytes,20,opt,name=attributes,proto3" json:"attributes,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state                      protoimpl.MessageState                 `protogen:"open.v1"`
+	Id                         int32                                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	CategoryId                 int32                                  `protobuf:"varint,2,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
+	SubCategoryId              int32                                  `protobuf:"varint,3,opt,name=sub_category_id,json=subCategoryId,proto3" json:"sub_category_id,omitempty"`
+	AuthorId                   int32                                  `protobuf:"varint,4,opt,name=author_id,json=authorId,proto3" json:"author_id,omitempty"`
+	Category                   *category.Category                     `protobuf:"bytes,6,opt,name=category,proto3" json:"category,omitempty"`
+	SubCategory                *category.SubCategory                  `protobuf:"bytes,7,opt,name=sub_category,json=subCategory,proto3" json:"sub_category,omitempty"`
+	Author                     *user.PublicUser                       `protobuf:"bytes,8,opt,name=author,proto3" json:"author,omitempty"`
+	Name                       string                                 `protobuf:"bytes,10,opt,name=name,proto3" json:"name,omitempty"`
+	Subtitle                   string                                 `protobuf:"bytes,11,opt,name=subtitle,proto3" json:"subtitle,omitempty"`
+	Description                string                                 `protobuf:"bytes,12,opt,name=description,proto3" json:"description,omitempty"`
+	Label                      string                                 `protobuf:"bytes,13,opt,name=label,proto3" json:"label,omitempty"`
+	Gallery                    []string                               `protobuf:"bytes,14,rep,name=gallery,proto3" json:"gallery,omitempty"`
+	Tags                       []*tag.Tag                             `protobuf:"bytes,15,rep,name=tags,proto3" json:"tags,omitempty"`
+	Related                    []*Card                                `protobuf:"bytes,16,rep,name=related,proto3" json:"related,omitempty"`
+	Comments                   []*comment.Comment                     `protobuf:"bytes,17,rep,name=comments,proto3" json:"comments,omitempty"`
+	CreatedAt                  *timestamppb.Timestamp                 `protobuf:"bytes,18,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt                  *timestamppb.Timestamp                 `protobuf:"bytes,19,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Attributes                 string                                 `protobuf:"bytes,20,opt,name=attributes,proto3" json:"attributes,omitempty"`
+	ComplitedAttributePatterns []*complited.ComplitedAttributePattern `protobuf:"bytes,21,rep,name=complited_attribute_patterns,json=complitedAttributePatterns,proto3" json:"complited_attribute_patterns,omitempty"`
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
 }
 
 func (x *Card) Reset() {
@@ -208,21 +210,29 @@ func (x *Card) GetAttributes() string {
 	return ""
 }
 
+func (x *Card) GetComplitedAttributePatterns() []*complited.ComplitedAttributePattern {
+	if x != nil {
+		return x.ComplitedAttributePatterns
+	}
+	return nil
+}
+
 type CreateRequest struct {
-	state              protoimpl.MessageState `protogen:"open.v1"`
-	CategoryId         int32                  `protobuf:"varint,1,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
-	SubCategoryId      int32                  `protobuf:"varint,2,opt,name=sub_category_id,json=subCategoryId,proto3" json:"sub_category_id,omitempty"`
-	AttributePatternId *int32                 `protobuf:"varint,3,opt,name=attribute_pattern_id,json=attributePatternId,proto3,oneof" json:"attribute_pattern_id,omitempty"`
-	Name               string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
-	Subtitle           string                 `protobuf:"bytes,5,opt,name=subtitle,proto3" json:"subtitle,omitempty"`
-	Description        string                 `protobuf:"bytes,6,opt,name=description,proto3" json:"description,omitempty"`
-	Label              *file.FileUpload       `protobuf:"bytes,7,opt,name=label,proto3" json:"label,omitempty"`
-	Gallery            []*file.FileUpload     `protobuf:"bytes,8,rep,name=gallery,proto3" json:"gallery,omitempty"`
-	TagIds             []int32                `protobuf:"varint,9,rep,packed,name=tag_ids,json=tagIds,proto3" json:"tag_ids,omitempty"`
-	RelatedIds         []int32                `protobuf:"varint,10,rep,packed,name=related_ids,json=relatedIds,proto3" json:"related_ids,omitempty"`
-	Attributes         string                 `protobuf:"bytes,11,opt,name=attributes,proto3" json:"attributes,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	state                        protoimpl.MessageState `protogen:"open.v1"`
+	CategoryId                   int32                  `protobuf:"varint,1,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
+	SubCategoryId                int32                  `protobuf:"varint,2,opt,name=sub_category_id,json=subCategoryId,proto3" json:"sub_category_id,omitempty"`
+	AttributePatternId           *int32                 `protobuf:"varint,3,opt,name=attribute_pattern_id,json=attributePatternId,proto3,oneof" json:"attribute_pattern_id,omitempty"`
+	Name                         string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
+	Subtitle                     string                 `protobuf:"bytes,5,opt,name=subtitle,proto3" json:"subtitle,omitempty"`
+	Description                  string                 `protobuf:"bytes,6,opt,name=description,proto3" json:"description,omitempty"`
+	Label                        *file.FileUpload       `protobuf:"bytes,7,opt,name=label,proto3" json:"label,omitempty"`
+	Gallery                      []*file.FileUpload     `protobuf:"bytes,8,rep,name=gallery,proto3" json:"gallery,omitempty"`
+	TagIds                       []int32                `protobuf:"varint,9,rep,packed,name=tag_ids,json=tagIds,proto3" json:"tag_ids,omitempty"`
+	RelatedIds                   []int32                `protobuf:"varint,10,rep,packed,name=related_ids,json=relatedIds,proto3" json:"related_ids,omitempty"`
+	Attributes                   string                 `protobuf:"bytes,11,opt,name=attributes,proto3" json:"attributes,omitempty"`
+	ComplitedAttributePatternIds []int32                `protobuf:"varint,12,rep,packed,name=complited_attribute_pattern_ids,json=complitedAttributePatternIds,proto3" json:"complited_attribute_pattern_ids,omitempty"`
+	unknownFields                protoimpl.UnknownFields
+	sizeCache                    protoimpl.SizeCache
 }
 
 func (x *CreateRequest) Reset() {
@@ -330,6 +340,13 @@ func (x *CreateRequest) GetAttributes() string {
 		return x.Attributes
 	}
 	return ""
+}
+
+func (x *CreateRequest) GetComplitedAttributePatternIds() []int32 {
+	if x != nil {
+		return x.ComplitedAttributePatternIds
+	}
+	return nil
 }
 
 type GetRequest struct {
@@ -521,21 +538,22 @@ func (x *GetListResponse) GetTotal() int32 {
 }
 
 type UpdateRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            int32                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	CategoryId    *int32                 `protobuf:"varint,2,opt,name=category_id,json=categoryId,proto3,oneof" json:"category_id,omitempty"`
-	SubCategoryId *int32                 `protobuf:"varint,3,opt,name=sub_category_id,json=subCategoryId,proto3,oneof" json:"sub_category_id,omitempty"`
-	Name          *string                `protobuf:"bytes,5,opt,name=name,proto3,oneof" json:"name,omitempty"`
-	Subtitle      *string                `protobuf:"bytes,6,opt,name=subtitle,proto3,oneof" json:"subtitle,omitempty"`
-	Description   *string                `protobuf:"bytes,7,opt,name=description,proto3,oneof" json:"description,omitempty"`
-	Label         *file.FileUpload       `protobuf:"bytes,8,opt,name=label,proto3,oneof" json:"label,omitempty"`
-	Gallery       []*file.FileUpload     `protobuf:"bytes,9,rep,name=gallery,proto3" json:"gallery,omitempty"`
-	GalleryUrls   []string               `protobuf:"bytes,13,rep,name=gallery_urls,json=galleryUrls,proto3" json:"gallery_urls,omitempty"`
-	TagIds        []int32                `protobuf:"varint,10,rep,packed,name=tag_ids,json=tagIds,proto3" json:"tag_ids,omitempty"`
-	RelatedIds    []int32                `protobuf:"varint,11,rep,packed,name=related_ids,json=relatedIds,proto3" json:"related_ids,omitempty"`
-	Attributes    string                 `protobuf:"bytes,12,opt,name=attributes,proto3" json:"attributes,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state                        protoimpl.MessageState `protogen:"open.v1"`
+	Id                           int32                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	CategoryId                   *int32                 `protobuf:"varint,2,opt,name=category_id,json=categoryId,proto3,oneof" json:"category_id,omitempty"`
+	SubCategoryId                *int32                 `protobuf:"varint,3,opt,name=sub_category_id,json=subCategoryId,proto3,oneof" json:"sub_category_id,omitempty"`
+	Name                         *string                `protobuf:"bytes,5,opt,name=name,proto3,oneof" json:"name,omitempty"`
+	Subtitle                     *string                `protobuf:"bytes,6,opt,name=subtitle,proto3,oneof" json:"subtitle,omitempty"`
+	Description                  *string                `protobuf:"bytes,7,opt,name=description,proto3,oneof" json:"description,omitempty"`
+	Label                        *file.FileUpload       `protobuf:"bytes,8,opt,name=label,proto3,oneof" json:"label,omitempty"`
+	Gallery                      []*file.FileUpload     `protobuf:"bytes,9,rep,name=gallery,proto3" json:"gallery,omitempty"`
+	GalleryUrls                  []string               `protobuf:"bytes,13,rep,name=gallery_urls,json=galleryUrls,proto3" json:"gallery_urls,omitempty"`
+	TagIds                       []int32                `protobuf:"varint,10,rep,packed,name=tag_ids,json=tagIds,proto3" json:"tag_ids,omitempty"`
+	RelatedIds                   []int32                `protobuf:"varint,11,rep,packed,name=related_ids,json=relatedIds,proto3" json:"related_ids,omitempty"`
+	Attributes                   string                 `protobuf:"bytes,12,opt,name=attributes,proto3" json:"attributes,omitempty"`
+	ComplitedAttributePatternIds []int32                `protobuf:"varint,14,rep,packed,name=complited_attribute_pattern_ids,json=complitedAttributePatternIds,proto3" json:"complited_attribute_pattern_ids,omitempty"`
+	unknownFields                protoimpl.UnknownFields
+	sizeCache                    protoimpl.SizeCache
 }
 
 func (x *UpdateRequest) Reset() {
@@ -652,6 +670,13 @@ func (x *UpdateRequest) GetAttributes() string {
 	return ""
 }
 
+func (x *UpdateRequest) GetComplitedAttributePatternIds() []int32 {
+	if x != nil {
+		return x.ComplitedAttributePatternIds
+	}
+	return nil
+}
+
 type DeleteRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int32                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -703,7 +728,7 @@ const file_card_proto_rawDesc = "" +
 	"\n" +
 	"card.proto\x12\x04card\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\n" +
 	"user.proto\x1a\ttag.proto\x1a\x0ecategory.proto\x1a\rcomment.proto\x1a\n" +
-	"file.proto\"\x9a\x05\n" +
+	"file.proto\x1a\x0fcomplited.proto\"\x82\x06\n" +
 	"\x04Card\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x1f\n" +
 	"\vcategory_id\x18\x02 \x01(\x05R\n" +
@@ -729,7 +754,8 @@ const file_card_proto_rawDesc = "" +
 	"updated_at\x18\x13 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x1e\n" +
 	"\n" +
 	"attributes\x18\x14 \x01(\tR\n" +
-	"attributes\"\xa8\x03\n" +
+	"attributes\x12f\n" +
+	"\x1ccomplited_attribute_patterns\x18\x15 \x03(\v2$.complited.ComplitedAttributePatternR\x1acomplitedAttributePatterns\"\xef\x03\n" +
 	"\rCreateRequest\x12\x1f\n" +
 	"\vcategory_id\x18\x01 \x01(\x05R\n" +
 	"categoryId\x12&\n" +
@@ -746,7 +772,8 @@ const file_card_proto_rawDesc = "" +
 	"relatedIds\x12\x1e\n" +
 	"\n" +
 	"attributes\x18\v \x01(\tR\n" +
-	"attributesB\x17\n" +
+	"attributes\x12E\n" +
+	"\x1fcomplited_attribute_pattern_ids\x18\f \x03(\x05R\x1ccomplitedAttributePatternIdsB\x17\n" +
 	"\x15_attribute_pattern_id\"\x1c\n" +
 	"\n" +
 	"GetRequest\x12\x0e\n" +
@@ -768,7 +795,7 @@ const file_card_proto_rawDesc = "" +
 	"\x0fGetListResponse\x12\x1e\n" +
 	"\x04data\x18\x01 \x03(\v2\n" +
 	".card.CardR\x04data\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x05R\x05total\"\xfd\x03\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\"\xc4\x04\n" +
 	"\rUpdateRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x12$\n" +
 	"\vcategory_id\x18\x02 \x01(\x05H\x00R\n" +
@@ -786,7 +813,8 @@ const file_card_proto_rawDesc = "" +
 	"relatedIds\x12\x1e\n" +
 	"\n" +
 	"attributes\x18\f \x01(\tR\n" +
-	"attributesB\x0e\n" +
+	"attributes\x12E\n" +
+	"\x1fcomplited_attribute_pattern_ids\x18\x0e \x03(\x05R\x1ccomplitedAttributePatternIdsB\x0e\n" +
 	"\f_category_idB\x12\n" +
 	"\x10_sub_category_idB\a\n" +
 	"\x05_nameB\v\n" +
@@ -820,21 +848,22 @@ func file_card_proto_rawDescGZIP() []byte {
 
 var file_card_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_card_proto_goTypes = []any{
-	(*Card)(nil),                  // 0: card.Card
-	(*CreateRequest)(nil),         // 1: card.CreateRequest
-	(*GetRequest)(nil),            // 2: card.GetRequest
-	(*GetListRequest)(nil),        // 3: card.GetListRequest
-	(*GetListResponse)(nil),       // 4: card.GetListResponse
-	(*UpdateRequest)(nil),         // 5: card.UpdateRequest
-	(*DeleteRequest)(nil),         // 6: card.DeleteRequest
-	(*category.Category)(nil),     // 7: category.Category
-	(*category.SubCategory)(nil),  // 8: category.SubCategory
-	(*user.PublicUser)(nil),       // 9: user.PublicUser
-	(*tag.Tag)(nil),               // 10: tag.Tag
-	(*comment.Comment)(nil),       // 11: comment.Comment
-	(*timestamppb.Timestamp)(nil), // 12: google.protobuf.Timestamp
-	(*file.FileUpload)(nil),       // 13: file.FileUpload
-	(*emptypb.Empty)(nil),         // 14: google.protobuf.Empty
+	(*Card)(nil),                                // 0: card.Card
+	(*CreateRequest)(nil),                       // 1: card.CreateRequest
+	(*GetRequest)(nil),                          // 2: card.GetRequest
+	(*GetListRequest)(nil),                      // 3: card.GetListRequest
+	(*GetListResponse)(nil),                     // 4: card.GetListResponse
+	(*UpdateRequest)(nil),                       // 5: card.UpdateRequest
+	(*DeleteRequest)(nil),                       // 6: card.DeleteRequest
+	(*category.Category)(nil),                   // 7: category.Category
+	(*category.SubCategory)(nil),                // 8: category.SubCategory
+	(*user.PublicUser)(nil),                     // 9: user.PublicUser
+	(*tag.Tag)(nil),                             // 10: tag.Tag
+	(*comment.Comment)(nil),                     // 11: comment.Comment
+	(*timestamppb.Timestamp)(nil),               // 12: google.protobuf.Timestamp
+	(*complited.ComplitedAttributePattern)(nil), // 13: complited.ComplitedAttributePattern
+	(*file.FileUpload)(nil),                     // 14: file.FileUpload
+	(*emptypb.Empty)(nil),                       // 15: google.protobuf.Empty
 }
 var file_card_proto_depIdxs = []int32{
 	7,  // 0: card.Card.category:type_name -> category.Category
@@ -845,26 +874,27 @@ var file_card_proto_depIdxs = []int32{
 	11, // 5: card.Card.comments:type_name -> comment.Comment
 	12, // 6: card.Card.created_at:type_name -> google.protobuf.Timestamp
 	12, // 7: card.Card.updated_at:type_name -> google.protobuf.Timestamp
-	13, // 8: card.CreateRequest.label:type_name -> file.FileUpload
-	13, // 9: card.CreateRequest.gallery:type_name -> file.FileUpload
-	0,  // 10: card.GetListResponse.data:type_name -> card.Card
-	13, // 11: card.UpdateRequest.label:type_name -> file.FileUpload
-	13, // 12: card.UpdateRequest.gallery:type_name -> file.FileUpload
-	1,  // 13: card.CardService.Create:input_type -> card.CreateRequest
-	5,  // 14: card.CardService.Update:input_type -> card.UpdateRequest
-	6,  // 15: card.CardService.Delete:input_type -> card.DeleteRequest
-	2,  // 16: card.CardService.Get:input_type -> card.GetRequest
-	3,  // 17: card.CardService.GetList:input_type -> card.GetListRequest
-	0,  // 18: card.CardService.Create:output_type -> card.Card
-	0,  // 19: card.CardService.Update:output_type -> card.Card
-	14, // 20: card.CardService.Delete:output_type -> google.protobuf.Empty
-	0,  // 21: card.CardService.Get:output_type -> card.Card
-	4,  // 22: card.CardService.GetList:output_type -> card.GetListResponse
-	18, // [18:23] is the sub-list for method output_type
-	13, // [13:18] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	13, // 8: card.Card.complited_attribute_patterns:type_name -> complited.ComplitedAttributePattern
+	14, // 9: card.CreateRequest.label:type_name -> file.FileUpload
+	14, // 10: card.CreateRequest.gallery:type_name -> file.FileUpload
+	0,  // 11: card.GetListResponse.data:type_name -> card.Card
+	14, // 12: card.UpdateRequest.label:type_name -> file.FileUpload
+	14, // 13: card.UpdateRequest.gallery:type_name -> file.FileUpload
+	1,  // 14: card.CardService.Create:input_type -> card.CreateRequest
+	5,  // 15: card.CardService.Update:input_type -> card.UpdateRequest
+	6,  // 16: card.CardService.Delete:input_type -> card.DeleteRequest
+	2,  // 17: card.CardService.Get:input_type -> card.GetRequest
+	3,  // 18: card.CardService.GetList:input_type -> card.GetListRequest
+	0,  // 19: card.CardService.Create:output_type -> card.Card
+	0,  // 20: card.CardService.Update:output_type -> card.Card
+	15, // 21: card.CardService.Delete:output_type -> google.protobuf.Empty
+	0,  // 22: card.CardService.Get:output_type -> card.Card
+	4,  // 23: card.CardService.GetList:output_type -> card.GetListResponse
+	19, // [19:24] is the sub-list for method output_type
+	14, // [14:19] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_card_proto_init() }

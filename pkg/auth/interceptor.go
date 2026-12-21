@@ -14,6 +14,7 @@ import (
 	authpb "dfserver/gen/api/auth"
 	"dfserver/gen/api/card"
 	"dfserver/gen/api/category"
+	"dfserver/gen/api/complited"
 	"dfserver/gen/api/tag"
 	"dfserver/gen/api/user"
 )
@@ -23,6 +24,9 @@ var publicMethods = map[string]struct{}{
 	authpb.AuthService_Registration_FullMethodName:   {},
 	authpb.AuthService_ChangePassword_FullMethodName: {},
 	authpb.AuthService_ResetPassword_FullMethodName:  {},
+
+	complited.ComplitedService_GetList_FullMethodName: {},
+	complited.ComplitedService_Get_FullMethodName:     {},
 
 	user.UserService_GetList_FullMethodName: {},
 	user.UserService_Get_FullMethodName:     {},

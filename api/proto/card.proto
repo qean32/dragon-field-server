@@ -11,6 +11,7 @@ import "tag.proto";
 import "category.proto";
 import "comment.proto";
 import "file.proto";
+import "complited.proto";
 
 service CardService {
   rpc Create(CreateRequest) returns (Card);
@@ -47,6 +48,8 @@ message Card {
   google.protobuf.Timestamp updated_at = 19;
 
   string attributes = 20;
+
+  repeated complited.ComplitedAttributePattern complited_attribute_patterns = 21;
 }
 
 message CreateRequest {
@@ -65,6 +68,8 @@ message CreateRequest {
   repeated int32 related_ids = 10;
 
   string attributes = 11;
+
+  repeated int32 complited_attribute_pattern_ids = 12;
 }
 
 message GetRequest {
@@ -106,6 +111,8 @@ message UpdateRequest {
   repeated int32 related_ids = 11;
 
   string attributes = 12;
+
+  repeated int32 complited_attribute_pattern_ids = 14;
 }
 
 message DeleteRequest {

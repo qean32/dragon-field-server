@@ -18,6 +18,19 @@ type Timestamps struct {
 	UpdatedAt time.Time `json:"updatedAt"`
 }
 
+type ComplitedAttributePattern struct {
+	IdType
+
+	AttributePatternId int               `json:"attributePatternId" gorm:"index;not null"`
+	AttributePattern   *AttributePattern `json:"attributePattern,omitempty" gorm:"foreignKey:AttributePatternId"`
+
+	Attributes string `json:"attributes" gorm:"type:text"`
+
+	Cards []Card `json:"cards,omitempty" gorm:"many2many:card_complited_attribute_patterns;constraint:OnDelete:CASCADE;"`
+
+	Timestamps
+}
+
 type Category struct {
 	IdType
 	Name string `json:"name" gorm:"not null;size:255;uniqueIndex"`
@@ -72,6 +85,8 @@ type Card struct {
 	Tags     []Tag     `json:"tags" gorm:"many2many:card_tags;constraint:OnDelete:CASCADE;"`
 	Related  []Card    `json:"related,omitempty" gorm:"many2many:card_related;constraint:OnDelete:CASCADE;"`
 	Comments []Comment `json:"comments,omitempty" gorm:"foreignKey:CardId;constraint:OnDelete:CASCADE;"`
+
+	ComplitedAttributePatterns []ComplitedAttributePattern `json:"complitedAttributePatterns,omitempty" gorm:"many2many:card_complited_attribute_patterns;constraint:OnDelete:CASCADE;"`
 
 	Timestamps
 }
