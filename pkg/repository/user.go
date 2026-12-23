@@ -1,0 +1,215 @@
+package repository
+
+import (
+	"context"
+	"errors"
+	"strings"
+
+	"gorm.io/gorm"
+
+	user "dfserver/gen/api/user"
+	"dfserver/pkg/model"
+)
+
+type UserRepository interface {
+	Get(ctx context.Context, id int) (*model.User, error)
+	Create(ctx context.Context, name, email, passwordHash string) (*model.User, error)
+	GetList(ctx context.Context, req *user.GetListRequest) ([]model.User, int64, error)
+	Update(ctx context.Context, id int, name, bio *string) (*model.User, error)
+	GetByEmail(ctx context.Context, email string) (*model.User, error)
+	GetPublic(ctx context.Context, id int) (*user.PublicUser, error)
+}
+
+type userRepository struct {
+	db *gorm.DB
+}
+
+func NewUserRepository(db *gorm.DB) UserRepository {
+	return &userRepository{db: db}
+}
+
+var _ UserRepository = (*userRepository)(nil)
+
+func (r *userRepository) GetByEmail(ctx context.Context, email string) (*model.User, error) {
+	if email == "" {
+		return nil, Requiredf("email")
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
+	var m model.User
+	err := r.db.WithContext(ctx).Where("email = ?", email).First(&m).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, NotFoundf("user with email %q", email)
+	}
+	if err != nil {
+		return nil, Wrap(err, "get user by email")
+	}
+	return &m, nil
+}
+
+func (r *userRepository) Create(ctx context.Context, name, email, passwordHash string) (*model.User, error) {
+	if name == "" {
+		return nil, Requiredf("name")
+	}
+	if email == "" {
+		return nil, Requiredf("email")
+	}
+	if passwordHash == "" {
+		return nil, Requiredf("password_hash")
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
+	m := &model.User{
+		Name:         name,
+		Email:        email,
+		PasswordHash: passwordHash,
+	}
+	if err := r.db.WithContext(ctx).Create(m).Error; err != nil {
+		if errors.Is(err, gorm.ErrDuplicatedKey) {
+			return nil, AlreadyExistsf("user with email %q", email)
+		}
+		return nil, Wrap(err, "create user")
+	}
+	return m, nil
+}
+
+func (r *userRepository) Get(ctx context.Context, id int) (*model.User, error) {
+	if id <= 0 {
+		return nil, Requiredf("id")
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
+	var m model.User
+	err := r.db.WithContext(ctx).First(&m, id).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, NotFoundf("user %d", id)
+	}
+	if err != nil {
+		return nil, Wrap(err, "get user %d", id)
+	}
+	return &m, nil
+}
+
+func (r *userRepository) GetPublic(ctx context.Context, id int) (*user.PublicUser, error) {
+	if id <= 0 {
+		return nil, Requiredf("id")
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
+	var m model.User
+	err := r.db.WithContext(ctx).Select("id", "name", "bio").First(&m, id).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, NotFoundf("user %d", id)
+	}
+	if err != nil {
+		return nil, Wrap(err, "get public user %d", id)
+	}
+	return &user.PublicUser{
+		Id:   int32(m.Id),
+		Name: m.Name,
+		Bio:  m.Bio,
+	}, nil
+}
+
+func (r *userRepository) GetList(ctx context.Context, req *user.GetListRequest) ([]model.User, int64, error) {
+	if req == nil {
+		return nil, 0, ErrReqNil
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, 0, err
+	}
+
+	skip := int(req.GetSkip())
+	if skip < 0 {
+		skip = 0
+	}
+	take := int(req.GetTake())
+	if take <= 0 {
+		take = defaultTake
+	}
+	if take > maxTake {
+		take = maxTake
+	}
+
+	base := func(q *gorm.DB) *gorm.DB {
+		if search := strings.TrimSpace(req.GetSearch()); search != "" {
+			like := "%" + strings.ToLower(search) + "%"
+			q = q.Where(
+				"LOWER(COALESCE(name, '')) LIKE ? OR LOWER(COALESCE(email, '')) LIKE ?",
+				like, like,
+			)
+		}
+		return q
+	}
+
+	var total int64
+	if err := base(r.db.WithContext(ctx).Model(&model.User{})).Count(&total).Error; err != nil {
+		return nil, 0, Wrap(err, "count users")
+	}
+
+	var rows []model.User
+	if err := base(r.db.WithContext(ctx).Model(&model.User{})).
+		Order("id DESC").
+		Offset(skip).
+		Limit(take).
+		Find(&rows).Error; err != nil {
+		return nil, 0, Wrap(err, "list users")
+	}
+
+	return rows, total, nil
+}
+
+func (r *userRepository) Update(ctx context.Context, id int, name, bio *string) (*model.User, error) {
+	if id <= 0 {
+		return nil, Requiredf("id")
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
+	updates := map[string]any{}
+	if name != nil {
+		updates["name"] = *name
+	}
+	if bio != nil {
+		updates["bio"] = *bio
+	}
+
+	if len(updates) > 0 {
+		res := r.db.WithContext(ctx).
+			Model(&model.User{}).
+			Where("id = ?", id).
+			Updates(updates)
+		if res.Error != nil {
+			return nil, Wrap(res.Error, "update user %d", id)
+		}
+	}
+
+	var m model.User
+	if err := r.db.WithContext(ctx).First(&m, id).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, NotFoundf("user %d", id)
+		}
+		return nil, Wrap(err, "reload user %d", id)
+	}
+	return &m, nil
+}
+
+func userToPublicProto(m *model.User) *user.PublicUser {
+	if m == nil {
+		return nil
+	}
+	return &user.PublicUser{
+		Id:   int32(m.Id),
+		Name: m.Name,
+		Bio:  m.Bio,
+	}
+}

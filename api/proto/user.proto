@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package user;
+
+option go_package = "/user;user";
+
+import "google/protobuf/empty.proto";
+
+service UserService {
+  rpc Update(UpdateRequest) returns (PublicUser);
+
+  rpc Me(google.protobuf.Empty) returns (user.User);
+  rpc Get(GetRequest) returns (PublicUser);
+  rpc GetList(GetListRequest) returns (GetListResponse);
+}
+
+message PublicUser {
+  int32 id = 1;
+  string name = 2;
+  string bio = 3;
+}
+
+message User {
+  int32 id = 1;
+  string name = 2;
+  string email = 3;
+  string bio = 4;
+  string role = 5;
+}
+
+message UpdateRequest {
+  optional string name = 2;
+  optional string bio = 4;
+}
+
+message GetRequest {
+  int32 id = 1;
+}
+
+message GetListRequest {
+  int32 skip = 1;
+  int32 take = 2;
+
+  optional string search = 3;
+}
+
+message GetListResponse {
+  repeated PublicUser data = 1;
+  int32 total = 2;
+}

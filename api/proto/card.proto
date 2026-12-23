@@ -1,0 +1,120 @@
+syntax = "proto3";
+
+package card;
+
+option go_package = "/card;card";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+import "user.proto";
+import "tag.proto";
+import "category.proto";
+import "comment.proto";
+import "file.proto";
+import "complited.proto";
+
+service CardService {
+  rpc Create(CreateRequest) returns (Card);
+  rpc Update(UpdateRequest) returns (Card);
+  rpc Delete(DeleteRequest) returns (google.protobuf.Empty);
+
+  rpc Get(GetRequest) returns (Card);
+  rpc GetList(GetListRequest) returns (GetListResponse);
+}
+
+message Card {
+  int32 id = 1;
+
+  int32 category_id = 2;
+  int32 sub_category_id = 3;
+  int32 author_id = 4;
+
+  category.Category category = 6;
+  category.SubCategory sub_category = 7;
+  user.PublicUser author = 8;
+
+  string name = 10;
+  string subtitle = 11;
+  string description = 12;
+
+  string label = 13;
+  repeated string gallery = 14;
+
+  repeated tag.Tag tags = 15;
+  repeated Card related = 16;
+  repeated comment.Comment comments = 17;
+
+  google.protobuf.Timestamp created_at = 18;
+  google.protobuf.Timestamp updated_at = 19;
+
+  string attributes = 20;
+
+  repeated complited.ComplitedAttributePattern complited_attribute_patterns = 21;
+}
+
+message CreateRequest {
+  int32 category_id = 1;
+  int32 sub_category_id = 2;
+  optional int32 attribute_pattern_id = 3;
+
+  string name = 4;
+  string subtitle = 5;
+  string description = 6;
+
+  file.FileUpload label = 7;
+  repeated file.FileUpload gallery = 8;
+
+  repeated int32 tag_ids = 9;
+  repeated int32 related_ids = 10;
+
+  string attributes = 11;
+
+  repeated int32 complited_attribute_pattern_ids = 12;
+}
+
+message GetRequest {
+  int32 id = 1;
+}
+
+message GetListRequest {
+  int32 skip = 1;
+  int32 take = 2;
+
+  optional int32 category_id = 3;
+  optional int32 sub_category_id = 4;
+  optional int32 author_id = 5;
+  optional string search = 6;
+
+  repeated int32 tag_ids = 7;
+}
+
+message GetListResponse {
+  repeated Card data = 1;
+  int32 total = 2;
+}
+
+message UpdateRequest {
+  int32 id = 1;
+
+  optional int32 category_id = 2;
+  optional int32 sub_category_id = 3;
+
+  optional string name = 5;
+  optional string subtitle = 6;
+  optional string description = 7;
+
+  optional file.FileUpload label = 8;
+  repeated file.FileUpload gallery = 9;
+  repeated string gallery_urls = 13;
+
+  repeated int32 tag_ids = 10;
+  repeated int32 related_ids = 11;
+
+  string attributes = 12;
+
+  repeated int32 complited_attribute_pattern_ids = 14;
+}
+
+message DeleteRequest {
+  int32 id = 1;
+}

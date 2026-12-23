@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package category;
+
+option go_package = "/category;category";
+
+import "google/protobuf/empty.proto";
+import "attribute.proto";
+
+service CategoryService {
+  rpc Create(CreateRequest) returns (Category);
+  rpc Delete(DeleteRequest) returns (google.protobuf.Empty);
+
+  rpc GetList(GetListRequest) returns (GetListResponse);
+
+  rpc CreateSub(CreateSubRequest) returns (SubCategory);
+  rpc DeleteSub(DeleteSubRequest) returns (google.protobuf.Empty);
+}
+
+message Category {
+  int32 id = 1;
+  string name = 2;
+  optional int32 attribute_pattern_id = 5;
+
+  repeated SubCategory sub_categories = 3;
+  attribute.AttributePattern attribute_pattern = 9;
+}
+
+message SubCategory {
+  int32 id = 1;
+  string name = 2;
+  int32 category_id = 3;
+}
+
+message CreateRequest {
+  string name = 1;
+}
+
+message GetListRequest {}
+
+message GetListResponse {
+  repeated Category data = 1;
+}
+
+message DeleteRequest {
+  int32 id = 1;
+}
+
+message CreateSubRequest {
+  int32 category_id = 1;
+  string name = 2;
+}
+
+message DeleteSubRequest {
+  int32 id = 1;
+}
