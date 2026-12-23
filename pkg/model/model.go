@@ -52,6 +52,7 @@ type SubCategory struct {
 type Attribute struct {
 	IdType
 	Name        string `json:"name"        gorm:"not null;size:255;uniqueIndex"`
+	FormulaName string `json:"formulaname" gorm:"not null;size:255;uniqueIndex"`
 	Description string `json:"description" gorm:"type:text"`
 	Formula     string `json:"formula"     gorm:"type:text"`
 }

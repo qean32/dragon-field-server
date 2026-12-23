@@ -26,8 +26,9 @@ type Attribute struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int32                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Description   string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
-	Formula       string                 `protobuf:"bytes,4,opt,name=formula,proto3" json:"formula,omitempty"`
+	FormulaName   string                 `protobuf:"bytes,3,opt,name=formula_name,json=formulaName,proto3" json:"formula_name,omitempty"`
+	Description   string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
+	Formula       string                 `protobuf:"bytes,5,opt,name=formula,proto3" json:"formula,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -72,6 +73,13 @@ func (x *Attribute) GetId() int32 {
 func (x *Attribute) GetName() string {
 	if x != nil {
 		return x.Name
+	}
+	return ""
+}
+
+func (x *Attribute) GetFormulaName() string {
+	if x != nil {
+		return x.FormulaName
 	}
 	return ""
 }
@@ -153,8 +161,9 @@ func (x *AttributePattern) GetAttributes() []*Attribute {
 type CreateRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Description   string                 `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
-	Formula       string                 `protobuf:"bytes,3,opt,name=formula,proto3" json:"formula,omitempty"`
+	FormulaName   string                 `protobuf:"bytes,2,opt,name=formula_name,json=formulaName,proto3" json:"formula_name,omitempty"`
+	Description   string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	Formula       string                 `protobuf:"bytes,4,opt,name=formula,proto3" json:"formula,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -196,6 +205,13 @@ func (x *CreateRequest) GetName() string {
 	return ""
 }
 
+func (x *CreateRequest) GetFormulaName() string {
+	if x != nil {
+		return x.FormulaName
+	}
+	return ""
+}
+
 func (x *CreateRequest) GetDescription() string {
 	if x != nil {
 		return x.Description
@@ -214,8 +230,9 @@ type UpdateRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int32                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name          *string                `protobuf:"bytes,2,opt,name=name,proto3,oneof" json:"name,omitempty"`
-	Description   *string                `protobuf:"bytes,3,opt,name=description,proto3,oneof" json:"description,omitempty"`
-	Formula       *string                `protobuf:"bytes,4,opt,name=formula,proto3,oneof" json:"formula,omitempty"`
+	FormulaName   *string                `protobuf:"bytes,3,opt,name=formula_name,json=formulaName,proto3,oneof" json:"formula_name,omitempty"`
+	Description   *string                `protobuf:"bytes,4,opt,name=description,proto3,oneof" json:"description,omitempty"`
+	Formula       *string                `protobuf:"bytes,5,opt,name=formula,proto3,oneof" json:"formula,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -260,6 +277,13 @@ func (x *UpdateRequest) GetId() int32 {
 func (x *UpdateRequest) GetName() string {
 	if x != nil && x.Name != nil {
 		return *x.Name
+	}
+	return ""
+}
+
+func (x *UpdateRequest) GetFormulaName() string {
+	if x != nil && x.FormulaName != nil {
+		return *x.FormulaName
 	}
 	return ""
 }
@@ -794,28 +818,32 @@ var File_attribute_proto protoreflect.FileDescriptor
 
 const file_attribute_proto_rawDesc = "" +
 	"\n" +
-	"\x0fattribute.proto\x12\tattribute\x1a\x1bgoogle/protobuf/empty.proto\"k\n" +
+	"\x0fattribute.proto\x12\tattribute\x1a\x1bgoogle/protobuf/empty.proto\"\x8e\x01\n" +
 	"\tAttribute\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x18\n" +
-	"\aformula\x18\x04 \x01(\tR\aformula\"l\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12!\n" +
+	"\fformula_name\x18\x03 \x01(\tR\vformulaName\x12 \n" +
+	"\vdescription\x18\x04 \x01(\tR\vdescription\x12\x18\n" +
+	"\aformula\x18\x05 \x01(\tR\aformula\"l\n" +
 	"\x10AttributePattern\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x124\n" +
 	"\n" +
 	"attributes\x18\x03 \x03(\v2\x14.attribute.AttributeR\n" +
-	"attributes\"_\n" +
+	"attributes\"\x82\x01\n" +
 	"\rCreateRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x02 \x01(\tR\vdescription\x12\x18\n" +
-	"\aformula\x18\x03 \x01(\tR\aformula\"\xa3\x01\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12!\n" +
+	"\fformula_name\x18\x02 \x01(\tR\vformulaName\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x18\n" +
+	"\aformula\x18\x04 \x01(\tR\aformula\"\xdc\x01\n" +
 	"\rUpdateRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x17\n" +
-	"\x04name\x18\x02 \x01(\tH\x00R\x04name\x88\x01\x01\x12%\n" +
-	"\vdescription\x18\x03 \x01(\tH\x01R\vdescription\x88\x01\x01\x12\x1d\n" +
-	"\aformula\x18\x04 \x01(\tH\x02R\aformula\x88\x01\x01B\a\n" +
-	"\x05_nameB\x0e\n" +
+	"\x04name\x18\x02 \x01(\tH\x00R\x04name\x88\x01\x01\x12&\n" +
+	"\fformula_name\x18\x03 \x01(\tH\x01R\vformulaName\x88\x01\x01\x12%\n" +
+	"\vdescription\x18\x04 \x01(\tH\x02R\vdescription\x88\x01\x01\x12\x1d\n" +
+	"\aformula\x18\x05 \x01(\tH\x03R\aformula\x88\x01\x01B\a\n" +
+	"\x05_nameB\x0f\n" +
+	"\r_formula_nameB\x0e\n" +
 	"\f_descriptionB\n" +
 	"\n" +
 	"\b_formula\"\x1f\n" +

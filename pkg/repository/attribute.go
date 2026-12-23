@@ -62,9 +62,13 @@ func (r *attributeRepository) Create(ctx context.Context, req *attribute.CreateR
 	if req.GetName() == "" {
 		return nil, Requiredf("name")
 	}
+	if req.GetFormulaName() == "" {
+		return nil, Requiredf("formula_name")
+	}
 
 	m := &model.Attribute{
 		Name:        req.GetName(),
+		FormulaName: req.GetFormulaName(),
 		Description: req.GetDescription(),
 		Formula:     req.GetFormula(),
 	}
@@ -115,7 +119,7 @@ func (r *attributeRepository) GetList(ctx context.Context, req *attribute.GetLis
 	base := func(q *gorm.DB) *gorm.DB {
 		if search := strings.TrimSpace(req.GetSearch()); search != "" {
 			like := "%" + strings.ToLower(search) + "%"
-			q = q.Where("LOWER(COALESCE(name, '')) LIKE ?", like)
+			q = q.Where("LOWER(COALESCE(name, '')) LIKE ? OR LOWER(COALESCE(formula_name, '')) LIKE ?", like, like)
 		}
 		return q
 	}
@@ -155,6 +159,9 @@ func (r *attributeRepository) Update(ctx context.Context, req *attribute.UpdateR
 	updates := map[string]any{}
 	if req.Name != nil {
 		updates["name"] = req.GetName()
+	}
+	if req.FormulaName != nil {
+		updates["formula_name"] = req.GetFormulaName()
 	}
 	if req.Description != nil {
 		updates["description"] = req.GetDescription()
@@ -390,6 +397,7 @@ func attributeToProto(m *model.Attribute) *attribute.Attribute {
 	return &attribute.Attribute{
 		Id:          int32(m.Id),
 		Name:        m.Name,
+		FormulaName: m.FormulaName,
 		Description: m.Description,
 		Formula:     m.Formula,
 	}

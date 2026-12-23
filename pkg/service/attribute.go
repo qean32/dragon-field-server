@@ -25,6 +25,9 @@ func (s *AttributeServer) Create(ctx context.Context, req *attribute.CreateReque
 	if req == nil || req.GetName() == "" {
 		return nil, status.Error(codes.InvalidArgument, "name required")
 	}
+	if req.GetFormulaName() == "" {
+		return nil, status.Error(codes.InvalidArgument, "formula_name required")
+	}
 
 	out, err := s.repo.Create(ctx, req)
 	if err != nil {

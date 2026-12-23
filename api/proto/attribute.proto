@@ -23,8 +23,9 @@ service AttributeService {
 message Attribute {
   int32 id = 1;
   string name = 2;
-  string description = 3;
-  string formula = 4;
+  string formula_name = 3;
+  string description = 4;
+  string formula = 5;
 }
 
 message AttributePattern {
@@ -35,15 +36,17 @@ message AttributePattern {
 
 message CreateRequest {
   string name = 1;
-  string description = 2;
-  string formula = 3;
+  string formula_name = 2;
+  string description = 3;
+  string formula = 4;
 }
 
 message UpdateRequest {
   int32 id = 1;
   optional string name = 2;
-  optional string description = 3;
-  optional string formula = 4;
+  optional string formula_name = 3;
+  optional string description = 4;
+  optional string formula = 5;
 }
 
 message DeleteRequest {
