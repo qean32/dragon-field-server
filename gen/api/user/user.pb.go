@@ -404,8 +404,7 @@ const file_user_proto_rawDesc = "" +
 	"\x02Me\x12\x16.google.protobuf.Empty\x1a\n" +
 	".user.User\x12)\n" +
 	"\x03Get\x12\x10.user.GetRequest\x1a\x10.user.PublicUser\x126\n" +
-	"\aGetList\x12\x14.user.GetListRequest\x1a\x15.user.GetListResponseB\fZ\n" +
-	"/user;userb\x06proto3"
+	"\aGetList\x12\x14.user.GetListRequest\x1a\x15.user.GetListResponseB\x1bZ\x19dfforge/gen/api/user;userb\x06proto3"
 
 var (
 	file_user_proto_rawDescOnce sync.Once

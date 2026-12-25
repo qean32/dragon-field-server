@@ -7,7 +7,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"dfserver/pkg/model"
+	"dfforge/pkg/model"
 )
 
 type RefreshTokenRepository interface {

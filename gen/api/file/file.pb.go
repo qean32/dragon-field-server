@@ -91,8 +91,7 @@ const file_file_proto_rawDesc = "" +
 	"FileUpload\x12\x1a\n" +
 	"\bfilename\x18\x01 \x01(\tR\bfilename\x12\x1b\n" +
 	"\tmime_type\x18\x02 \x01(\tR\bmimeType\x12\x18\n" +
-	"\acontent\x18\x03 \x01(\fR\acontentB\fZ\n" +
-	"/file;fileb\x06proto3"
+	"\acontent\x18\x03 \x01(\fR\acontentB\x1bZ\x19dfforge/gen/api/file;fileb\x06proto3"
 
 var (
 	file_file_proto_rawDescOnce sync.Once

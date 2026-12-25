@@ -7,12 +7,12 @@
 package card
 
 import (
-	category "dfserver/gen/api/category"
-	comment "dfserver/gen/api/comment"
-	complited "dfserver/gen/api/complited"
-	file "dfserver/gen/api/file"
-	tag "dfserver/gen/api/tag"
-	user "dfserver/gen/api/user"
+	category "dfforge/gen/api/category"
+	comment "dfforge/gen/api/comment"
+	complited "dfforge/gen/api/complited"
+	file "dfforge/gen/api/file"
+	tag "dfforge/gen/api/tag"
+	user "dfforge/gen/api/user"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -831,8 +831,7 @@ const file_card_proto_rawDesc = "" +
 	"\x06Delete\x12\x13.card.DeleteRequest\x1a\x16.google.protobuf.Empty\x12#\n" +
 	"\x03Get\x12\x10.card.GetRequest\x1a\n" +
 	".card.Card\x126\n" +
-	"\aGetList\x12\x14.card.GetListRequest\x1a\x15.card.GetListResponseB\fZ\n" +
-	"/card;cardb\x06proto3"
+	"\aGetList\x12\x14.card.GetListRequest\x1a\x15.card.GetListResponseB\x1bZ\x19dfforge/gen/api/card;cardb\x06proto3"
 
 var (
 	file_card_proto_rawDescOnce sync.Once

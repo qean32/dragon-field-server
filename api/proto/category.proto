@@ -2,18 +2,22 @@ syntax = "proto3";
 
 package category;
 
-option go_package = "/category;category";
+option go_package = "dfforge/gen/api/category;category";
 
 import "google/protobuf/empty.proto";
 import "attribute.proto";
 
 service CategoryService {
   rpc Create(CreateRequest) returns (Category);
+  rpc Update(UpdateRequest) returns (Category);
+  rpc Get(GetRequest) returns (Category);
   rpc Delete(DeleteRequest) returns (google.protobuf.Empty);
 
   rpc GetList(GetListRequest) returns (GetListResponse);
 
   rpc CreateSub(CreateSubRequest) returns (SubCategory);
+  rpc UpdateSub(UpdateSubRequest) returns (SubCategory);
+  rpc GetSub(GetSubRequest) returns (SubCategory);
   rpc DeleteSub(DeleteSubRequest) returns (google.protobuf.Empty);
 }
 
@@ -36,6 +40,16 @@ message CreateRequest {
   string name = 1;
 }
 
+message UpdateRequest {
+  int32 id = 1;
+  string name = 2;
+  optional int32 attribute_pattern_id = 5;
+}
+
+message GetRequest {
+  int32 id = 1;
+}
+
 message GetListRequest {}
 
 message GetListResponse {
@@ -49,6 +63,15 @@ message DeleteRequest {
 message CreateSubRequest {
   int32 category_id = 1;
   string name = 2;
+}
+
+message UpdateSubRequest {
+  int32 id = 1;
+  string name = 2;
+}
+
+message GetSubRequest {
+  int32 id = 1;
 }
 
 message DeleteSubRequest {

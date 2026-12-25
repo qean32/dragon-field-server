@@ -8,8 +8,8 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 	"gorm.io/gorm"
 
-	attribute "dfserver/gen/api/attribute"
-	"dfserver/pkg/model"
+	attribute "dfforge/gen/api/attribute"
+	"dfforge/pkg/model"
 )
 
 type AttributeRepository interface {

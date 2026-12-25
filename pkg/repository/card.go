@@ -10,10 +10,10 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"gorm.io/gorm"
 
-	"dfserver/gen/api/card"
-	file "dfserver/gen/api/file"
-	authpkg "dfserver/pkg/auth"
-	"dfserver/pkg/model"
+	"dfforge/gen/api/card"
+	"dfforge/gen/api/file"
+	authpkg "dfforge/pkg/auth"
+	"dfforge/pkg/model"
 )
 
 type FileStorage interface {

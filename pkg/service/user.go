@@ -8,10 +8,10 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	user "dfserver/gen/api/user"
-	authpkg "dfserver/pkg/auth"
-	"dfserver/pkg/model"
-	"dfserver/pkg/repository"
+	user "dfforge/gen/api/user"
+	authpkg "dfforge/pkg/auth"
+	"dfforge/pkg/model"
+	"dfforge/pkg/repository"
 )
 
 const maxNameLen = 255

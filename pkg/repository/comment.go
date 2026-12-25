@@ -8,10 +8,10 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"gorm.io/gorm"
 
-	comment "dfserver/gen/api/comment"
-	file "dfserver/gen/api/file"
-	authpkg "dfserver/pkg/auth"
-	"dfserver/pkg/model"
+	comment "dfforge/gen/api/comment"
+	file "dfforge/gen/api/file"
+	authpkg "dfforge/pkg/auth"
+	"dfforge/pkg/model"
 )
 
 type CommentRepository interface {

@@ -7,8 +7,8 @@
 package comment
 
 import (
-	file "dfserver/gen/api/file"
-	user "dfserver/gen/api/user"
+	file "dfforge/gen/api/file"
+	user "dfforge/gen/api/user"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -255,7 +255,7 @@ const file_comment_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\x05R\x02id2~\n" +
 	"\x0eCommentService\x122\n" +
 	"\x06Create\x12\x16.comment.CreateRequest\x1a\x10.comment.Comment\x128\n" +
-	"\x06Delete\x12\x16.comment.DeleteRequest\x1a\x16.google.protobuf.EmptyB\x12Z\x10/comment;commentb\x06proto3"
+	"\x06Delete\x12\x16.comment.DeleteRequest\x1a\x16.google.protobuf.EmptyB!Z\x1fdfforge/gen/api/comment;commentb\x06proto3"
 
 var (
 	file_comment_proto_rawDescOnce sync.Once

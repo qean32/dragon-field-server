@@ -7,7 +7,7 @@
 package complited
 
 import (
-	attribute "dfserver/gen/api/attribute"
+	attribute "dfforge/gen/api/attribute"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -477,7 +477,7 @@ const file_complited_proto_rawDesc = "" +
 	"\x06Update\x12\x18.complited.UpdateRequest\x1a$.complited.ComplitedAttributePattern\x12:\n" +
 	"\x06Delete\x12\x18.complited.DeleteRequest\x1a\x16.google.protobuf.Empty\x12B\n" +
 	"\x03Get\x12\x15.complited.GetRequest\x1a$.complited.ComplitedAttributePattern\x12@\n" +
-	"\aGetList\x12\x19.complited.GetListRequest\x1a\x1a.complited.GetListResponseB\x16Z\x14/complited;complitedb\x06proto3"
+	"\aGetList\x12\x19.complited.GetListRequest\x1a\x1a.complited.GetListResponseB%Z#dfforge/gen/api/complited;complitedb\x06proto3"
 
 var (
 	file_complited_proto_rawDescOnce sync.Once

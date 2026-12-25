@@ -891,7 +891,7 @@ const file_attribute_proto_rawDesc = "" +
 	"\rDeletePattern\x12\x1f.attribute.DeletePatternRequest\x1a\x16.google.protobuf.Empty\x12G\n" +
 	"\n" +
 	"GetPattern\x12\x1c.attribute.GetPatternRequest\x1a\x1b.attribute.AttributePattern\x12U\n" +
-	"\x0eGetPatternList\x12 .attribute.GetPatternListRequest\x1a!.attribute.GetPatternListResponseB\x16Z\x14/attribute;attributeb\x06proto3"
+	"\x0eGetPatternList\x12 .attribute.GetPatternListRequest\x1a!.attribute.GetPatternListResponseB%Z#dfforge/gen/api/attribute;attributeb\x06proto3"
 
 var (
 	file_attribute_proto_rawDescOnce sync.Once

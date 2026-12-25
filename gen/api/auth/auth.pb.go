@@ -7,7 +7,7 @@
 package auth
 
 import (
-	user "dfserver/gen/api/user"
+	user "dfforge/gen/api/user"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -404,8 +404,7 @@ const file_auth_proto_rawDesc = "" +
 	"\x06Logout\x12\x13.auth.LogoutRequest\x1a\x16.google.protobuf.Empty\x123\n" +
 	"\aRefresh\x12\x14.auth.RefreshRequest\x1a\x12.auth.AuthResponse\x12C\n" +
 	"\rResetPassword\x12\x1a.auth.ResetPasswordRequest\x1a\x16.google.protobuf.Empty\x12E\n" +
-	"\x0eChangePassword\x12\x1b.auth.ChangePasswordRequest\x1a\x16.google.protobuf.EmptyB\fZ\n" +
-	"/auth;authb\x06proto3"
+	"\x0eChangePassword\x12\x1b.auth.ChangePasswordRequest\x1a\x16.google.protobuf.EmptyB\x1bZ\x19dfforge/gen/api/auth;authb\x06proto3"
 
 var (
 	file_auth_proto_rawDescOnce sync.Once

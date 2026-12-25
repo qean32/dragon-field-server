@@ -11,12 +11,12 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 
-	"dfserver/pkg/model"
+	"dfforge/pkg/model"
 )
 
 const (
 	defaultAccessTokenTTL = 15 * time.Minute
-	jwtIssuer             = "dfserver"
+	jwtIssuer             = "dfforge"
 	jwtLeeway             = 30 * time.Second
 	minSecretLen          = 32
 	refreshTokenBytes     = 32

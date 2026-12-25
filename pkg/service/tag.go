@@ -8,8 +8,8 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/emptypb"
 
-	tag "dfserver/gen/api/tag"
-	"dfserver/pkg/repository"
+	tag "dfforge/gen/api/tag"
+	"dfforge/pkg/repository"
 )
 
 type TagServer struct {

@@ -8,8 +8,8 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/emptypb"
 
-	attribute "dfserver/gen/api/attribute"
-	"dfserver/pkg/repository"
+	attribute "dfforge/gen/api/attribute"
+	"dfforge/pkg/repository"
 )
 
 type AttributeServer struct {

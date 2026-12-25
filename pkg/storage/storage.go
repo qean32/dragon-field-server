@@ -12,7 +12,7 @@ import (
 	"regexp"
 	"strings"
 
-	file "dfserver/gen/api/file"
+	file "dfforge/gen/api/file"
 )
 
 type Storage interface {

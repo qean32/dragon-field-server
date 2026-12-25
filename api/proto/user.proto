@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package user;
 
-option go_package = "/user;user";
+option go_package = "dfforge/gen/api/user;user";
 
 import "google/protobuf/empty.proto";
 

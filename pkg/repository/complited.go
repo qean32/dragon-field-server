@@ -10,8 +10,8 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"gorm.io/gorm"
 
-	complited "dfserver/gen/api/complited"
-	"dfserver/pkg/model"
+	complited "dfforge/gen/api/complited"
+	"dfforge/pkg/model"
 )
 
 type ComplitedRepository interface {

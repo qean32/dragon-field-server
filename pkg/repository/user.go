@@ -7,8 +7,8 @@ import (
 
 	"gorm.io/gorm"
 
-	user "dfserver/gen/api/user"
-	"dfserver/pkg/model"
+	user "dfforge/gen/api/user"
+	"dfforge/pkg/model"
 )
 
 type UserRepository interface {

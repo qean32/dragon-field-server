@@ -21,9 +21,13 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	CategoryService_Create_FullMethodName    = "/category.CategoryService/Create"
+	CategoryService_Update_FullMethodName    = "/category.CategoryService/Update"
+	CategoryService_Get_FullMethodName       = "/category.CategoryService/Get"
 	CategoryService_Delete_FullMethodName    = "/category.CategoryService/Delete"
 	CategoryService_GetList_FullMethodName   = "/category.CategoryService/GetList"
 	CategoryService_CreateSub_FullMethodName = "/category.CategoryService/CreateSub"
+	CategoryService_UpdateSub_FullMethodName = "/category.CategoryService/UpdateSub"
+	CategoryService_GetSub_FullMethodName    = "/category.CategoryService/GetSub"
 	CategoryService_DeleteSub_FullMethodName = "/category.CategoryService/DeleteSub"
 )
 
@@ -32,9 +36,13 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type CategoryServiceClient interface {
 	Create(ctx context.Context, in *CreateRequest, opts ...grpc.CallOption) (*Category, error)
+	Update(ctx context.Context, in *UpdateRequest, opts ...grpc.CallOption) (*Category, error)
+	Get(ctx context.Context, in *GetRequest, opts ...grpc.CallOption) (*Category, error)
 	Delete(ctx context.Context, in *DeleteRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	GetList(ctx context.Context, in *GetListRequest, opts ...grpc.CallOption) (*GetListResponse, error)
 	CreateSub(ctx context.Context, in *CreateSubRequest, opts ...grpc.CallOption) (*SubCategory, error)
+	UpdateSub(ctx context.Context, in *UpdateSubRequest, opts ...grpc.CallOption) (*SubCategory, error)
+	GetSub(ctx context.Context, in *GetSubRequest, opts ...grpc.CallOption) (*SubCategory, error)
 	DeleteSub(ctx context.Context, in *DeleteSubRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
 
@@ -50,6 +58,26 @@ func (c *categoryServiceClient) Create(ctx context.Context, in *CreateRequest, o
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Category)
 	err := c.cc.Invoke(ctx, CategoryService_Create_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *categoryServiceClient) Update(ctx context.Context, in *UpdateRequest, opts ...grpc.CallOption) (*Category, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Category)
+	err := c.cc.Invoke(ctx, CategoryService_Update_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *categoryServiceClient) Get(ctx context.Context, in *GetRequest, opts ...grpc.CallOption) (*Category, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Category)
+	err := c.cc.Invoke(ctx, CategoryService_Get_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -86,6 +114,26 @@ func (c *categoryServiceClient) CreateSub(ctx context.Context, in *CreateSubRequ
 	return out, nil
 }
 
+func (c *categoryServiceClient) UpdateSub(ctx context.Context, in *UpdateSubRequest, opts ...grpc.CallOption) (*SubCategory, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SubCategory)
+	err := c.cc.Invoke(ctx, CategoryService_UpdateSub_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *categoryServiceClient) GetSub(ctx context.Context, in *GetSubRequest, opts ...grpc.CallOption) (*SubCategory, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SubCategory)
+	err := c.cc.Invoke(ctx, CategoryService_GetSub_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *categoryServiceClient) DeleteSub(ctx context.Context, in *DeleteSubRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
@@ -101,9 +149,13 @@ func (c *categoryServiceClient) DeleteSub(ctx context.Context, in *DeleteSubRequ
 // for forward compatibility.
 type CategoryServiceServer interface {
 	Create(context.Context, *CreateRequest) (*Category, error)
+	Update(context.Context, *UpdateRequest) (*Category, error)
+	Get(context.Context, *GetRequest) (*Category, error)
 	Delete(context.Context, *DeleteRequest) (*emptypb.Empty, error)
 	GetList(context.Context, *GetListRequest) (*GetListResponse, error)
 	CreateSub(context.Context, *CreateSubRequest) (*SubCategory, error)
+	UpdateSub(context.Context, *UpdateSubRequest) (*SubCategory, error)
+	GetSub(context.Context, *GetSubRequest) (*SubCategory, error)
 	DeleteSub(context.Context, *DeleteSubRequest) (*emptypb.Empty, error)
 	mustEmbedUnimplementedCategoryServiceServer()
 }
@@ -118,6 +170,12 @@ type UnimplementedCategoryServiceServer struct{}
 func (UnimplementedCategoryServiceServer) Create(context.Context, *CreateRequest) (*Category, error) {
 	return nil, status.Error(codes.Unimplemented, "method Create not implemented")
 }
+func (UnimplementedCategoryServiceServer) Update(context.Context, *UpdateRequest) (*Category, error) {
+	return nil, status.Error(codes.Unimplemented, "method Update not implemented")
+}
+func (UnimplementedCategoryServiceServer) Get(context.Context, *GetRequest) (*Category, error) {
+	return nil, status.Error(codes.Unimplemented, "method Get not implemented")
+}
 func (UnimplementedCategoryServiceServer) Delete(context.Context, *DeleteRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method Delete not implemented")
 }
@@ -126,6 +184,12 @@ func (UnimplementedCategoryServiceServer) GetList(context.Context, *GetListReque
 }
 func (UnimplementedCategoryServiceServer) CreateSub(context.Context, *CreateSubRequest) (*SubCategory, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateSub not implemented")
+}
+func (UnimplementedCategoryServiceServer) UpdateSub(context.Context, *UpdateSubRequest) (*SubCategory, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateSub not implemented")
+}
+func (UnimplementedCategoryServiceServer) GetSub(context.Context, *GetSubRequest) (*SubCategory, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetSub not implemented")
 }
 func (UnimplementedCategoryServiceServer) DeleteSub(context.Context, *DeleteSubRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteSub not implemented")
@@ -165,6 +229,42 @@ func _CategoryService_Create_Handler(srv interface{}, ctx context.Context, dec f
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(CategoryServiceServer).Create(ctx, req.(*CreateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CategoryService_Update_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CategoryServiceServer).Update(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CategoryService_Update_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CategoryServiceServer).Update(ctx, req.(*UpdateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CategoryService_Get_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CategoryServiceServer).Get(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CategoryService_Get_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CategoryServiceServer).Get(ctx, req.(*GetRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -223,6 +323,42 @@ func _CategoryService_CreateSub_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CategoryService_UpdateSub_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateSubRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CategoryServiceServer).UpdateSub(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CategoryService_UpdateSub_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CategoryServiceServer).UpdateSub(ctx, req.(*UpdateSubRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CategoryService_GetSub_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetSubRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CategoryServiceServer).GetSub(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CategoryService_GetSub_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CategoryServiceServer).GetSub(ctx, req.(*GetSubRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _CategoryService_DeleteSub_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DeleteSubRequest)
 	if err := dec(in); err != nil {
@@ -253,6 +389,14 @@ var CategoryService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _CategoryService_Create_Handler,
 		},
 		{
+			MethodName: "Update",
+			Handler:    _CategoryService_Update_Handler,
+		},
+		{
+			MethodName: "Get",
+			Handler:    _CategoryService_Get_Handler,
+		},
+		{
 			MethodName: "Delete",
 			Handler:    _CategoryService_Delete_Handler,
 		},
@@ -263,6 +407,14 @@ var CategoryService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateSub",
 			Handler:    _CategoryService_CreateSub_Handler,
+		},
+		{
+			MethodName: "UpdateSub",
+			Handler:    _CategoryService_UpdateSub_Handler,
+		},
+		{
+			MethodName: "GetSub",
+			Handler:    _CategoryService_GetSub_Handler,
 		},
 		{
 			MethodName: "DeleteSub",

@@ -8,7 +8,7 @@ import (
 	"syscall"
 	"time"
 
-	"dfserver/cmd/config"
+	"dfforge/cmd/config"
 )
 
 func main() {

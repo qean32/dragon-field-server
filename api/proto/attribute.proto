@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package attribute;
 
-option go_package = "/attribute;attribute";
+option go_package = "dfforge/gen/api/attribute;attribute";
 
 import "google/protobuf/empty.proto";
 

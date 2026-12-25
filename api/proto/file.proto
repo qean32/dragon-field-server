@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package file;
 
-option go_package = "/file;file";
+option go_package = "dfforge/gen/api/file;file";
 
 message FileUpload {
   string filename = 1;

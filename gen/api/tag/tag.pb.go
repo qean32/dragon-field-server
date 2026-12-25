@@ -271,8 +271,7 @@ const file_tag_proto_rawDesc = "" +
 	"TagService\x12&\n" +
 	"\x06Create\x12\x12.tag.CreateRequest\x1a\b.tag.Tag\x124\n" +
 	"\x06Delete\x12\x12.tag.DeleteRequest\x1a\x16.google.protobuf.Empty\x124\n" +
-	"\aGetList\x12\x13.tag.GetListRequest\x1a\x14.tag.GetListResponseB\n" +
-	"Z\b/tag;tagb\x06proto3"
+	"\aGetList\x12\x13.tag.GetListRequest\x1a\x14.tag.GetListResponseB\x19Z\x17dfforge/gen/api/tag;tagb\x06proto3"
 
 var (
 	file_tag_proto_rawDescOnce sync.Once

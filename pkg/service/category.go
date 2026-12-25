@@ -8,8 +8,8 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/emptypb"
 
-	category "dfserver/gen/api/category"
-	"dfserver/pkg/repository"
+	category "dfforge/gen/api/category"
+	"dfforge/pkg/repository"
 )
 
 type CategoryServer struct {
@@ -27,6 +27,39 @@ func (s *CategoryServer) Create(ctx context.Context, req *category.CreateRequest
 	}
 
 	out, err := s.repo.Create(ctx, req)
+	if err != nil {
+		return nil, mapCategoryError(err)
+	}
+	if out == nil {
+		return nil, status.Error(codes.Internal, "empty category response")
+	}
+	return out, nil
+}
+
+func (s *CategoryServer) Update(ctx context.Context, req *category.UpdateRequest) (*category.Category, error) {
+	if req == nil || req.GetId() <= 0 {
+		return nil, status.Error(codes.InvalidArgument, "id required")
+	}
+	if req.GetName() == "" {
+		return nil, status.Error(codes.InvalidArgument, "name required")
+	}
+
+	out, err := s.repo.Update(ctx, req)
+	if err != nil {
+		return nil, mapCategoryError(err)
+	}
+	if out == nil {
+		return nil, status.Error(codes.Internal, "empty category response")
+	}
+	return out, nil
+}
+
+func (s *CategoryServer) Get(ctx context.Context, req *category.GetRequest) (*category.Category, error) {
+	if req == nil || req.GetId() <= 0 {
+		return nil, status.Error(codes.InvalidArgument, "id required")
+	}
+
+	out, err := s.repo.Get(ctx, req)
 	if err != nil {
 		return nil, mapCategoryError(err)
 	}
@@ -75,6 +108,39 @@ func (s *CategoryServer) CreateSub(ctx context.Context, req *category.CreateSubR
 	}
 
 	out, err := s.repo.CreateSub(ctx, req)
+	if err != nil {
+		return nil, mapCategoryError(err)
+	}
+	if out == nil {
+		return nil, status.Error(codes.Internal, "empty subcategory response")
+	}
+	return out, nil
+}
+
+func (s *CategoryServer) UpdateSub(ctx context.Context, req *category.UpdateSubRequest) (*category.SubCategory, error) {
+	if req == nil || req.GetId() <= 0 {
+		return nil, status.Error(codes.InvalidArgument, "id required")
+	}
+	if req.GetName() == "" {
+		return nil, status.Error(codes.InvalidArgument, "name required")
+	}
+
+	out, err := s.repo.UpdateSub(ctx, req)
+	if err != nil {
+		return nil, mapCategoryError(err)
+	}
+	if out == nil {
+		return nil, status.Error(codes.Internal, "empty subcategory response")
+	}
+	return out, nil
+}
+
+func (s *CategoryServer) GetSub(ctx context.Context, req *category.GetSubRequest) (*category.SubCategory, error) {
+	if req == nil || req.GetId() <= 0 {
+		return nil, status.Error(codes.InvalidArgument, "id required")
+	}
+
+	out, err := s.repo.GetSub(ctx, req)
 	if err != nil {
 		return nil, mapCategoryError(err)
 	}

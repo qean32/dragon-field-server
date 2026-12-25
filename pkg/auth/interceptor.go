@@ -10,13 +10,13 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 
-	"dfserver/gen/api/attribute"
-	authpb "dfserver/gen/api/auth"
-	"dfserver/gen/api/card"
-	"dfserver/gen/api/category"
-	"dfserver/gen/api/complited"
-	"dfserver/gen/api/tag"
-	"dfserver/gen/api/user"
+	"dfforge/gen/api/attribute"
+	authpb "dfforge/gen/api/auth"
+	"dfforge/gen/api/card"
+	"dfforge/gen/api/category"
+	"dfforge/gen/api/complited"
+	"dfforge/gen/api/tag"
+	"dfforge/gen/api/user"
 )
 
 var publicMethods = map[string]struct{}{
@@ -32,6 +32,8 @@ var publicMethods = map[string]struct{}{
 	user.UserService_Get_FullMethodName:     {},
 
 	category.CategoryService_GetList_FullMethodName: {},
+	category.CategoryService_GetSub_FullMethodName:  {},
+	category.CategoryService_Get_FullMethodName:     {},
 
 	tag.TagService_GetList_FullMethodName: {},
 
