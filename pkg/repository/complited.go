@@ -134,7 +134,7 @@ func (r *complitedRepository) GetList(ctx context.Context, req *complited.GetLis
 		}
 		if req.Search != nil && req.GetSearch() != "" {
 			like := "%" + req.GetSearch() + "%"
-			q = q.Where("attributes ILIKE ?", like)
+			q = q.Where("attributes LIKE ?", like)
 		}
 		return q
 	}

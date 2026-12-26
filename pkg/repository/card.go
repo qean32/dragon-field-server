@@ -200,7 +200,7 @@ func (r *cardRepository) GetList(ctx context.Context, req *card.GetListRequest) 
 		}
 		if req.Search != nil && req.GetSearch() != "" {
 			like := "%" + req.GetSearch() + "%"
-			q = q.Where("name ILIKE ? OR subtitle ILIKE ?", like, like)
+			q = q.Where("name LIKE ? OR subtitle LIKE ?", like, like)
 		}
 		return q
 	}
@@ -305,7 +305,7 @@ func (r *cardRepository) Update(ctx context.Context, req *card.UpdateRequest) (_
 		updates["description"] = req.GetDescription()
 	}
 	if a := req.GetAttributes(); a != "" {
-		updates["attributes"] = gorm.Expr("?::jsonb", a)
+		updates["attributes"] = a
 	}
 
 	finalLabel := current.Label
@@ -328,7 +328,7 @@ func (r *cardRepository) Update(ctx context.Context, req *card.UpdateRequest) (_
 		if err != nil {
 			return nil, Wrap(err, "marshal gallery")
 		}
-		updates["gallery"] = gorm.Expr("?::jsonb", string(raw))
+		updates["gallery"] = string(raw)
 	}
 
 	err = r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {

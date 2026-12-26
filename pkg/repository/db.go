@@ -2,24 +2,20 @@ package repository
 
 import (
 	"context"
-	"dfforge/pkg/model"
 	"fmt"
 	"os"
 	"strconv"
 	"time"
 
-	"gorm.io/driver/postgres"
+	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
+
+	"dfforge/pkg/model"
 )
 
 type DBConfig struct {
-	Host            string
-	Port            int
-	User            string
-	Password        string
-	Name            string
-	SSLMode         string
+	Path            string
 	TimeZone        string
 	MaxOpenConns    int
 	MaxIdleConns    int
@@ -30,15 +26,10 @@ type DBConfig struct {
 
 func defaultDBConfig() DBConfig {
 	return DBConfig{
-		Host:            "localhost",
-		Port:            5432,
-		User:            "postgres",
-		Password:        "zxczxc123",
-		Name:            "dfdb",
-		SSLMode:         "disable",
+		Path:            "dfforge.db",
 		TimeZone:        "Europe/Samara",
-		MaxOpenConns:    25,
-		MaxIdleConns:    5,
+		MaxOpenConns:    1,
+		MaxIdleConns:    1,
 		ConnMaxLifetime: 30 * time.Minute,
 		ConnMaxIdleTime: 5 * time.Minute,
 		LogLevel:        logger.Warn,
@@ -47,25 +38,8 @@ func defaultDBConfig() DBConfig {
 
 func DBConfigFromEnv() DBConfig {
 	cfg := defaultDBConfig()
-	if v := os.Getenv("DB_HOST"); v != "" {
-		cfg.Host = v
-	}
-	if v := os.Getenv("DB_PORT"); v != "" {
-		if p, err := strconv.Atoi(v); err == nil && p > 0 {
-			cfg.Port = p
-		}
-	}
-	if v := os.Getenv("DB_USER"); v != "" {
-		cfg.User = v
-	}
-	if v := os.Getenv("DB_PASSWORD"); v != "" {
-		cfg.Password = v
-	}
-	if v := os.Getenv("DB_NAME"); v != "" {
-		cfg.Name = v
-	}
-	if v := os.Getenv("DB_SSLMODE"); v != "" {
-		cfg.SSLMode = v
+	if v := os.Getenv("DB_PATH"); v != "" {
+		cfg.Path = v
 	}
 	if v := os.Getenv("DB_TIMEZONE"); v != "" {
 		cfg.TimeZone = v
@@ -94,27 +68,16 @@ func DBConfigFromEnv() DBConfig {
 }
 
 func (c DBConfig) DSN() string {
-	return fmt.Sprintf(
-		"host=%s port=%d user=%s password=%s dbname=%s sslmode=%s TimeZone=%s",
-		c.Host, c.Port, c.User, c.Password, c.Name, c.SSLMode, c.TimeZone,
-	)
+	dsn := c.Path
+	if c.Path != ":memory:" && c.Path != "" {
+		dsn += "?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)"
+	}
+	return dsn
 }
 
 func (c DBConfig) Validate() error {
-	if c.Host == "" {
-		return fmt.Errorf("db config: host is empty")
-	}
-	if c.Port <= 0 || c.Port > 65535 {
-		return fmt.Errorf("db config: invalid port %d", c.Port)
-	}
-	if c.User == "" {
-		return fmt.Errorf("db config: user is empty")
-	}
-	if c.Name == "" {
-		return fmt.Errorf("db config: name is empty")
-	}
-	if c.Password == "" {
-		return fmt.Errorf("db config: password is empty")
+	if c.Path == "" {
+		return fmt.Errorf("db config: path is empty")
 	}
 	return nil
 }
@@ -133,7 +96,7 @@ func OpenWithConfig(cfg DBConfig) (*gorm.DB, error) {
 		Logger:         logger.Default.LogMode(cfg.LogLevel),
 	}
 
-	db, err := gorm.Open(postgres.Open(cfg.DSN()), gormCfg)
+	db, err := gorm.Open(sqlite.Open(cfg.DSN()), gormCfg)
 	if err != nil {
 		return nil, fmt.Errorf("open db: %w", err)
 	}

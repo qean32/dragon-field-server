@@ -52,6 +52,11 @@ func New(cfg config.Config, log *slog.Logger) (*Server, error) {
 		return nil, fmt.Errorf("open db: %w", err)
 	}
 
+	if err := repository.Migrate(db); err != nil {
+		_ = repository.Close(db)
+		return nil, fmt.Errorf("migrate db: %w", err)
+	}
+
 	st, err := storage.NewLocalStorage(cfg.StorageDir, cfg.StorageBaseURL)
 	if err != nil {
 		_ = repository.Close(db)

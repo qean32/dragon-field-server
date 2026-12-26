@@ -59,7 +59,7 @@ func (r *tagRepository) GetList(ctx context.Context, req *tag.GetListRequest) (*
 
 	q := r.db.WithContext(ctx).Model(&model.Tag{})
 	if req.Search != nil && req.GetSearch() != "" {
-		q = q.Where("name ILIKE ?", "%"+req.GetSearch()+"%")
+		q = q.Where("name LIKE ?", "%"+req.GetSearch()+"%")
 	}
 
 	var rows []model.Tag

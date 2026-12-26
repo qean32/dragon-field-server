@@ -81,7 +81,7 @@ type Card struct {
 	Description string `json:"description" gorm:"type:text"`
 
 	Label   string   `json:"label" gorm:"size:255;index"`
-	Gallery []string `json:"gallery" gorm:"serializer:json;type:jsonb"`
+	Gallery []string `json:"gallery" gorm:"serializer:json;type:text"`
 
 	Tags     []Tag     `json:"tags" gorm:"many2many:card_tags;constraint:OnDelete:CASCADE;"`
 	Related  []Card    `json:"related,omitempty" gorm:"many2many:card_related;constraint:OnDelete:CASCADE;"`
@@ -101,7 +101,7 @@ type Comment struct {
 	Card     *Card `json:"card,omitempty"   gorm:"foreignKey:CardId"`
 
 	Message string   `json:"message" gorm:"not null;type:text"`
-	Files   []string `json:"files"   gorm:"serializer:json;type:jsonb"`
+	Files   []string `json:"files"   gorm:"serializer:json;type:text"`
 
 	Timestamps
 }
